@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>MACUIN - Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { theme: { extend: { colors: { primary: "#ea580c", secondary: "#1e3a8a", bglight: "#f3f4f6" }, fontFamily: { display: ["Inter", "sans-serif"] } } } }
+    </script>
+</head>
+<body class="bg-bglight font-display text-gray-900 min-h-screen flex flex-col items-center justify-center p-4">
+    <div class="w-full max-w-md">
+        <div class="mb-8 flex flex-col items-center text-center">
+            <div class="w-16 h-16 bg-secondary rounded-2xl flex items-center justify-center mb-4 shadow-lg">
+                <span class="material-icons text-white text-4xl">local_shipping</span>
+            </div>
+            <h1 class="text-3xl font-black text-secondary tracking-tight">MACUIN</h1>
+            <p class="text-gray-500 text-sm font-medium mt-1">Tu tienda de autopartes online</p>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-xl border border-gray-100 p-8 sm:p-10 mb-6">
+            <h2 class="text-2xl font-bold mb-6 text-center">Iniciar Sesión</h2>
+            <form onsubmit="event.preventDefault(); window.location.href='Inicio.html';" class="space-y-5">
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-1">Correo Electrónico</label>
+                    <div class="relative">
+                        <span class="material-icons absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">email</span>
+                        <input type="email" required class="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all" placeholder="ejemplo@correo.com">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-1">Contraseña</label>
+                    <div class="relative">
+                        <span class="material-icons absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">lock</span>
+                        <input type="password" required class="w-full pl-11 pr-10 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all" placeholder="••••••••">
+                        <span class="material-icons absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 cursor-pointer hover:text-gray-600">visibility</span>
+                    </div>
+                </div>
+                <div class="flex justify-end">
+                    <a href="recuperar.html" class="text-sm font-medium text-secondary hover:underline">¿Olvidaste tu contraseña?</a>
+                </div>
+                <button type="submit" class="w-full bg-primary hover:bg-orange-700 text-white font-bold py-3.5 rounded-xl shadow-md transition-colors mt-2">
+                    INGRESAR
+                </button>
+            </form>
+        </div>
+
+        <p class="text-sm text-gray-500 text-center">
+            ¿No tienes cuenta? 
+            <a href="crearcuent.html" class="font-bold text-secondary hover:underline">Regístrate aquí</a>
+        </p>
+    </div>
+</body>
+</html>

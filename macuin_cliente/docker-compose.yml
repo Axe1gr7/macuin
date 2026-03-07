@@ -1,0 +1,8 @@
+services:
+  cliente_flask:
+    build: .
+    container_name: server_flask_cliente
+    ports:
+      - "5010:5010"
+    volumes:
+      - .:/app

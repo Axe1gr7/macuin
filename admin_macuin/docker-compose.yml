@@ -1,0 +1,11 @@
+services:
+  admin_laravel:
+    build: .
+    container_name: server_laravel_admin
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/var/www
+    environment:
+      - APP_ENV=local
+      - APP_DEBUG=true

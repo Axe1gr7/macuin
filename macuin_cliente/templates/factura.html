@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>MACUIN - Factura</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { theme: { extend: { colors: { primary: "#ea580c", secondary: "#1e3a8a", bglight: "#f3f4f6" }, fontFamily: { display: ["Inter", "sans-serif"] } } } }
+    </script>
+</head>
+<body class="bg-bglight font-display text-gray-900 min-h-screen py-10 px-4">
+    
+    <div class="max-w-[800px] mx-auto mb-6">
+        <button onclick="window.location.href='detallepedido.html'" class="flex items-center gap-2 text-gray-500 hover:text-secondary transition-colors font-bold">
+            <span class="material-icons">arrow_back</span> Regresar al pedido
+        </button>
+    </div>
+
+    <div class="max-w-[800px] mx-auto bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100">
+        
+        <div class="bg-secondary p-8 text-white flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
+            <div>
+                <h1 class="text-3xl font-black tracking-tight mb-1">FACTURA</h1>
+                <p class="text-blue-200 font-medium">#ORD-9921</p>
+            </div>
+            <div class="flex gap-3">
+                <button class="bg-white/20 hover:bg-white/30 text-white font-bold p-3 rounded-lg transition-colors flex items-center" title="Descargar PDF">
+                    <span class="material-icons">download</span>
+                </button>
+                <button onclick="window.print()" class="bg-primary hover:bg-orange-600 text-white font-bold py-3 px-5 rounded-lg transition-colors flex items-center gap-2 shadow-md">
+                    <span class="material-icons">print</span> Imprimir
+                </button>
+            </div>
+        </div>
+
+        <div class="p-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-10 pb-8 border-b border-gray-100">
+                <div>
+                    <p class="text-primary font-bold text-xs uppercase tracking-widest mb-2">Emisor</p>
+                    <h3 class="text-lg font-black text-secondary">MACUIN Autopartes S.A. de C.V.</h3>
+                    <p class="text-sm text-gray-600 leading-relaxed mt-1">
+                        RFC: MAC123456789<br>
+                        Av. Industrial 450, Monterrey, NL, CP 64000
+                    </p>
+                </div>
+                <div>
+                    <p class="text-primary font-bold text-xs uppercase tracking-widest mb-2">Facturar a</p>
+                    <h3 class="text-lg font-black text-gray-900">Carlos Rodríguez</h3>
+                    <p class="text-sm text-gray-600 leading-relaxed mt-1">
+                        RFC: RODC900101ABC<br>
+                        Calle 12 Sur #450, Querétaro, QRO, CP 76000
+                    </p>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto mb-8">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-gray-50 border-b border-gray-200">
+                            <th class="py-3 px-4 text-xs font-bold text-gray-500 uppercase">Descripción / SKU</th>
+                            <th class="py-3 px-4 text-xs font-bold text-gray-500 uppercase text-center">Cant.</th>
+                            <th class="py-3 px-4 text-xs font-bold text-gray-500 uppercase text-right">P. Unitario</th>
+                            <th class="py-3 px-4 text-xs font-bold text-gray-500 uppercase text-right">Importe</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        <tr>
+                            <td class="py-4 px-4">
+                                <div class="font-bold text-gray-900">Kit de Embrague Luk</div>
+                                <div class="text-xs text-gray-500 font-mono mt-1">LUK-9921-A</div>
+                            </td>
+                            <td class="py-4 px-4 text-center font-medium">1</td>
+                            <td class="py-4 px-4 text-right text-gray-600">$1,594.83</td>
+                            <td class="py-4 px-4 text-right font-bold text-gray-900">$1,594.83</td>
+                        </tr>
+                        <tr>
+                            <td class="py-4 px-4">
+                                <div class="font-bold text-gray-900">Discos de Freno Brembo</div>
+                                <div class="text-xs text-gray-500 font-mono mt-1">BRM-5520-X</div>
+                            </td>
+                            <td class="py-4 px-4 text-center font-medium">2</td>
+                            <td class="py-4 px-4 text-right text-gray-600">$448.27</td>
+                            <td class="py-4 px-4 text-right font-bold text-gray-900">$896.55</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="flex flex-col md:flex-row md:justify-end bg-gray-50 p-6 rounded-xl border border-gray-100">
+                <div class="w-full md:w-80 space-y-3">
+                    <div class="flex justify-between text-sm text-gray-600">
+                        <span>Subtotal</span>
+                        <span class="font-bold text-gray-900">$2,491.38</span>
+                    </div>
+                    <div class="flex justify-between text-sm text-gray-600">
+                        <span>IVA (16%)</span>
+                        <span class="font-bold text-gray-900">$398.62</span>
+                    </div>
+                    <div class="h-px bg-gray-200 my-2"></div>
+                    <div class="flex justify-between items-end">
+                        <span class="text-lg font-black uppercase text-secondary">Total</span>
+                        <span class="text-2xl font-black text-primary">$2,890.00</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-8 text-center border-t border-gray-100 pt-8">
+                <p class="font-bold text-secondary">¡GRACIAS POR TU COMPRA!</p>
+                <p class="text-xs text-gray-400 mt-2">Este documento es una representación impresa de un CFDI válido en México.</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

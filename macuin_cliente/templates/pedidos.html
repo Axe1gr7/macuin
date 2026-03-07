@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>MACUIN - Mis Pedidos</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { theme: { extend: { colors: { primary: "#ea580c", secondary: "#1e3a8a", bglight: "#f3f4f6" }, fontFamily: { display: ["Inter", "sans-serif"] } } } }
+    </script>
+</head>
+<body class="bg-bglight font-display text-gray-900 min-h-screen">
+    <header class="bg-white border-b border-gray-200 py-4 px-6 flex items-center shadow-sm sticky top-0 z-50">
+        <button onclick="window.location.href='Inicio.html'" class="text-gray-500 hover:text-primary transition-colors mr-4">
+            <span class="material-icons">arrow_back</span>
+        </button>
+        <h1 class="text-xl font-black text-secondary">Historial de Pedidos</h1>
+    </header>
+
+    <nav class="bg-white border-b border-gray-200 sticky top-14 z-40">
+        <ul class="flex max-w-4xl mx-auto" id="orderTabs">
+            <li class="flex-1">
+                <button class="w-full text-center py-4 border-b-4 border-primary text-secondary font-bold" data-target="todos">Todos</button>
+            </li>
+            <li class="flex-1">
+                <button class="w-full text-center py-4 border-b-4 border-transparent text-gray-500 font-medium hover:text-gray-900" data-target="curso">En Curso</button>
+            </li>
+            <li class="flex-1">
+                <button class="w-full text-center py-4 border-b-4 border-transparent text-gray-500 font-medium hover:text-gray-900" data-target="finalizado">Finalizados</button>
+            </li>
+        </ul>
+    </nav>
+
+    <main class="max-w-4xl mx-auto px-4 py-8">
+        <div class="space-y-4" id="orderList">
+            <div class="order-card curso bg-white rounded-xl p-5 shadow-sm border border-gray-100 flex flex-col md:flex-row justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-3 mb-1">
+                        <h2 class="text-lg font-black">#ORD-9921</h2>
+                        <span class="px-2 py-1 rounded-md text-[10px] font-bold bg-yellow-100 text-yellow-800 uppercase tracking-widest">En Proceso</span>
+                    </div>
+                    <p class="text-sm text-gray-500">24 Oct 2023 • 3 Artículos</p>
+                </div>
+                <div class="flex items-center justify-between md:flex-col md:items-end md:justify-center">
+                    <span class="text-xl font-bold text-secondary">$2,890.00</span>
+                    <button onclick="window.location.href='detallepedido.html'" class="text-primary font-bold text-sm hover:underline mt-1">Ver Detalles</button>
+                </div>
+            </div>
+
+            <div class="order-card finalizado bg-white rounded-xl p-5 shadow-sm border border-gray-100 flex flex-col md:flex-row justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-3 mb-1">
+                        <h2 class="text-lg font-black">#ORD-8810</h2>
+                        <span class="px-2 py-1 rounded-md text-[10px] font-bold bg-green-100 text-green-800 uppercase tracking-widest">Entregado</span>
+                    </div>
+                    <p class="text-sm text-gray-500">12 Sep 2023 • 1 Artículo</p>
+                </div>
+                <div class="flex items-center justify-between md:flex-col md:items-end md:justify-center">
+                    <span class="text-xl font-bold text-secondary">$850.00</span>
+                    <button class="text-primary font-bold text-sm hover:underline mt-1">Ver Detalles</button>
+                </div>
+            </div>
+            
+            <div class="order-card finalizado bg-white rounded-xl p-5 shadow-sm border border-gray-100 flex flex-col md:flex-row justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-3 mb-1">
+                        <h2 class="text-lg font-black">#ORD-8293</h2>
+                        <span class="px-2 py-1 rounded-md text-[10px] font-bold bg-red-100 text-red-800 uppercase tracking-widest">Cancelado</span>
+                    </div>
+                    <p class="text-sm text-gray-500">01 Sep 2023 • 2 Artículos</p>
+                </div>
+                <div class="flex items-center justify-between md:flex-col md:items-end md:justify-center">
+                    <span class="text-xl font-bold text-gray-400 line-through">$1,250.00</span>
+                    <button class="text-primary font-bold text-sm hover:underline mt-1">Ver Detalles</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const tabs = document.querySelectorAll('#orderTabs button');
+        const orders = document.querySelectorAll('.order-card');
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', (e) => {
+                // Reset tab styles
+                tabs.forEach(t => {
+                    t.classList.remove('border-primary', 'text-secondary', 'font-bold');
+                    t.classList.add('border-transparent', 'text-gray-500', 'font-medium');
+                });
+                // Set active tab
+                e.target.classList.remove('border-transparent', 'text-gray-500', 'font-medium');
+                e.target.classList.add('border-primary', 'text-secondary', 'font-bold');
+
+                const filter = e.target.getAttribute('data-target');
+
+                // Filter orders
+                orders.forEach(order => {
+                    if(filter === 'todos' || order.classList.contains(filter)) {
+                        order.style.display = 'flex';
+                    } else {
+                        order.style.display = 'none';
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
