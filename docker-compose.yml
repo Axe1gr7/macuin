@@ -1,0 +1,96 @@
+networks:
+  macuin_network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  pgadmin_data:
+
+services:
+  # BASE DE DATOS (PostgreSQL)
+  db:
+    image: postgres:15-alpine
+    container_name: macuin_db
+    restart: always
+    env_file: .env
+    environment:
+      POSTGRES_DB: ${DB_DATABASE}
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init_db/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - macuin_network
+
+  # INTERFAZ DE LA BASE DE DATOS (pgAdmin)
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: macuin_pgadmin
+    restart: always
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@macuin.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+      PGADMIN_CONFIG_ENHANCED_COOKIE_PROTECTION: 'False'
+    ports:
+      - "8080:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      - db
+    networks:
+      - macuin_network
+
+  # ADMINISTRACIÓN (Laravel)
+  admin_laravel:
+    build: 
+      context: ./admin_macuin
+    container_name: server_laravel_admin
+    restart: always
+    depends_on:
+      - db
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./admin_macuin:/var/www
+    env_file: .env
+    networks:
+      - macuin_network
+
+  # CLIENTE (Flask)
+  cliente_flask:
+    build: 
+      context: .
+      dockerfile: ./macuin_cliente/Dockerfile
+    container_name: server_flask_cliente
+    restart: always
+    depends_on:
+      - db
+    ports:
+      - "5010:5010"
+    volumes:
+      - .:/app
+    environment:
+      - FLASK_APP=macuin_cliente/app.py
+    env_file: .env
+    networks:
+      - macuin_network
+
+  # API CENTRAL (FastAPI)
+  api_fastapi:
+    build:
+      context: .
+      dockerfile: ./api_macuin/Dockerfile
+    container_name: server_fastapi_api
+    restart: always
+    depends_on:
+      - db
+    ports:
+      - "8001:8001"
+    volumes:
+      - .:/app
+    env_file: .env
+    networks:
+      - macuin_network
