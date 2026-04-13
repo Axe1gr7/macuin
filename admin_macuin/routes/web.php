@@ -1,45 +1,55 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\InventoryController;
+use App\Http\Controllers\ClienteController;
+use App\Http\Controllers\GestionPedidosController;
+use App\Http\Controllers\ReportesController;
 
-// Ruta para el Login
-Route::get('/', function () {
-    return view('login');
-})->name('login');
+// ---------------------------
+// | RUTAS DE AUTENTICACIÓN  |
+// ---------------------------
 
-// Ruta para el Dashboard
-Route::get('/dashboard', function () {
-    return view('index');
-})->name('dashboard');
+// GET: Muestra el formulario
+Route::get('/', [AuthController::class, 'showLogin'])->name('login');
 
-// Clientes
-Route::get('/clientes', function () {
-    return view('clientes');
-})->name('clientes.index');
+// POST: Procesa los datos del formulario
+// IMPORTANTE: El nombre 'login.post' es el que usaremos en el action del HTML
+Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 
-Route::get('/clientes/crear', function () {
-    return view('crearcliente');
-})->name('clientes.create');
+// POST: Cierra la sesión
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-// Inventario
-Route::get('/inventario', function () {
-    return view('inventario');
-})->name('inventario.index');
 
-Route::get('/inventario/crear', function () {
-    return view('crearproducto');
-})->name('inventario.create');
+// ---------------------------
+// |    RUTAS PROTEGIDAS     |
+// ---------------------------
+Route::middleware(['web'])->group(function () {
+    
+    // Dashboard
+    Route::get('/dashboard', function () { 
+        return view('index'); 
+    })->name('dashboard');
 
-Route::get('/inventario/editar', function () {
-    return view('editarproduct');
-})->name('inventario.edit');
+    // Inventario
+    Route::get('/inventario', [InventoryController::class, 'index'])->name('inventario.index');
+    Route::get('/inventario/crear', [InventoryController::class, 'create'])->name('inventario.create');
+    Route::post('/inventario', [InventoryController::class, 'store'])->name('inventario.store');
+    Route::get('/inventario/{id}/editar', [InventoryController::class, 'edit'])->name('inventario.edit');
+    Route::put('/inventario/{id}', [InventoryController::class, 'update'])->name('inventario.update');
+    Route::delete('/inventario/{id}', [InventoryController::class, 'destroy'])->name('inventario.destroy');
 
-// Gestión de Pedidos
-Route::get('/pedidos', function () {
-    return view('gestiondepedidos');
-})->name('pedidos.index');
+    // Clientes
+    Route::get('/clientes', [ClienteController::class, 'index'])->name('clientes.index');
+    Route::get('/clientes/crear', [ClienteController::class, 'create'])->name('clientes.create');
+    Route::post('/clientes', [ClienteController::class, 'store'])->name('clientes.store');
 
-// Reportes
-Route::get('/reportes', function () {
-    return view('reportes');
-})->name('reportes.index');
+    // Gestión de Pedidos
+    Route::get('/pedidos', [GestionPedidosController::class, 'index'])->name('pedidos.index');
+    Route::post('/pedidos', [GestionPedidosController::class, 'store'])->name('pedidos.store');
+
+    // Reportes
+    Route::get('/reportes', [ReportesController::class, 'index'])->name('reportes.index');
+    
+});

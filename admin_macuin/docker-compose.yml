@@ -1,11 +1,16 @@
 services:
   admin_laravel:
-    build: .
+    build:
+      context: ./admin_macuin   # ruta donde está tu proyecto Laravel
     container_name: server_laravel_admin
+    restart: unless-stopped     # mejor que "always" para desarrollo
+    depends_on:
+      - db
     ports:
       - "8000:8000"
     volumes:
-      - .:/var/www
-    environment:
-      - APP_ENV=local
-      - APP_DEBUG=true
+      - ./admin_macuin:/var/www      # bind mount del código fuente
+      - /var/www/vendor              # volumen anónimo: preserva vendor
+    env_file: .env
+    networks:
+      - macuin_network

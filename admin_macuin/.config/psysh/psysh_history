@@ -1,0 +1,4 @@
+$user = App\Models\Usuario::where('correo', 'admin@macuin.com')->first();
+$user ? $user->nombre : 'no existe';
+Hash::check('admin123', $user->contrasena);
+exit

@@ -22,6 +22,7 @@
 <body class="font-display bg-background min-h-screen flex flex-col items-center justify-center p-4">
     <main class="w-full max-w-[480px]">
         <div class="bg-white rounded-xl shadow-xl border border-gray-100 p-8 sm:p-10 flex flex-col gap-6">
+            
             <div class="flex flex-col items-center text-center gap-3">
                 <div class="w-12 h-12 bg-sidebar rounded-lg flex items-center justify-center shadow-lg">
                     <span class="material-symbols-outlined text-white text-3xl">settings</span>
@@ -32,42 +33,52 @@
                 </div>
             </div>
             
-            <form id="loginForm" class="flex flex-col gap-5">
+            @if (session('status'))
+                <div class="mb-4 font-medium text-sm text-green-600">
+                    {{ session('status') }}
+                </div>
+            @endif
+            
+            {{-- CORRECCIÓN AQUÍ: Cambiado route('login') por route('login.post') --}}
+            <form method="POST" action="{{ route('login.post') }}" class="flex flex-col gap-5">
+                @csrf
+
                 <div class="flex flex-col gap-2">
-                    <label class="text-sm font-medium">Correo Corporativo</label>
+                    <label for="email" class="text-sm font-medium">Correo Corporativo</label>
                     <div class="relative">
                         <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-[20px]">mail</span>
-                        <input type="email" required class="w-full h-12 pl-11 pr-4 rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all" placeholder="admin@macuin.com">
+                        <input type="email" id="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username" class="w-full h-12 pl-11 pr-4 rounded-lg border {{ $errors->has('email') ? 'border-red-500' : 'border-gray-300' }} focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all" placeholder="admin@macuin.com">
                     </div>
+                    @error('email')
+                        <span class="text-red-500 text-xs font-medium">{{ $message }}</span>
+                    @enderror
                 </div>
+
                 <div class="flex flex-col gap-2">
-                    <label class="text-sm font-medium">Contraseña</label>
+                    <label for="password" class="text-sm font-medium">Contraseña</label>
                     <div class="relative">
                         <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-[20px]">lock</span>
-                        <input type="password" required class="w-full h-12 pl-11 pr-4 rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all" placeholder="••••••••">
+                        <input type="password" id="password" name="password" required autocomplete="current-password" class="w-full h-12 pl-11 pr-4 rounded-lg border {{ $errors->has('password') ? 'border-red-500' : 'border-gray-300' }} focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all" placeholder="••••••••">
                     </div>
+                    @error('password')
+                        <span class="text-red-500 text-xs font-medium">{{ $message }}</span>
+                    @enderror
                 </div>
+
                 <div class="flex items-center justify-between">
-                    <label class="flex items-center gap-2 cursor-pointer">
-                        <input type="checkbox" class="rounded border-gray-300 text-primary focus:ring-primary h-4 w-4">
+                    <label for="remember_me" class="flex items-center gap-2 cursor-pointer">
+                        <input id="remember_me" type="checkbox" name="remember" class="rounded border-gray-300 text-primary focus:ring-primary h-4 w-4">
                         <span class="text-sm text-gray-600">Recordarme</span>
                     </label>
-                    <a href="#" class="text-sm font-semibold text-sidebar hover:underline">¿Olvidaste tu clave?</a>
                 </div>
-                <button type="submit" class="w-full h-12 bg-sidebar hover:bg-blue-900 text-white font-bold rounded-lg transition-colors shadow-md mt-2">
+
+                <button type="submit" class="w-full h-12 bg-sidebar hover:bg-blue-900 text-white font-bold rounded-lg transition-colors shadow-md mt-2 flex justify-center items-center gap-2">
                     INGRESAR AL SISTEMA
                 </button>
             </form>
         </div>
-        <p class="text-center text-gray-500 text-xs mt-8">MACUIN Systems v1.0 © 2026</p>
-    </main>
 
-    <script>
-        // Funcionalidad de redirección
-        document.getElementById('loginForm').addEventListener('submit', function(e) {
-            e.preventDefault(); // Evita que la página recargue
-            window.location.href = "{{ route('dashboard') }}";
-        });
-    </script>
+        <p class="text-center text-gray-500 text-xs mt-8">MACUIN Systems v1.0 &copy; {{ date('Y') }}</p>
+    </main>
 </body>
 </html>

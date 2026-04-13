@@ -46,7 +46,7 @@ services:
   # ADMINISTRACIÓN (Laravel)
   admin_laravel:
     build: 
-      context: ./admin_macuin
+      context: ./admin_macuin      # Ruta correcta a tu proyecto Laravel
     container_name: server_laravel_admin
     restart: always
     depends_on:
@@ -54,7 +54,8 @@ services:
     ports:
       - "8000:8000"
     volumes:
-      - ./admin_macuin:/var/www
+      - ./admin_macuin:/var/www    # Código fuente (bind mount)
+      - /var/www/vendor            # Volumen anónimo: preserva vendor dentro del contenedor
     env_file: .env
     networks:
       - macuin_network
