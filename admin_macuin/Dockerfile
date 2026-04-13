@@ -5,22 +5,20 @@ WORKDIR /var/www
 
 # instalar dependencias del sistema y herramientas de php
 RUN apt-get update && apt-get install -y \
-    libpng-dev \
-    libonig-dev \
-    libxml2-dev \
-    zip \
-    unzip \
-    curl \
-    libzip-dev
+    libpq-dev libpng-dev libonig-dev libxml2-dev \
+    zip unzip curl libzip-dev
 
-# instalarlos (extensiones de PHP necesarias para Laravel)
-RUN docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd zip
+# Cambiar pdo_mysql por pdo_pgsql
+RUN docker-php-ext-install pdo_pgsql mbstring exif pcntl bcmath gd zip
 
 # copiar composer de la imagen oficial
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
 # copiar codigo del proyecto
 COPY . .
+
+# Instalación de dependencias si no existe la carpeta vendor
+RUN composer install --no-interaction --optimize-autoloader --no-dev || true
 
 # dar permisos a las carpetas de escritura (Vital para Laravel en Mac/Docker)
 RUN chmod -R 777 storage bootstrap/cache
