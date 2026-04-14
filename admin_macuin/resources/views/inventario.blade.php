@@ -38,27 +38,46 @@
                 </tr>
             </thead>
             <tbody class="divide-y divide-gray-100">
+                @forelse($productos as $p)
                 <tr class="hover:bg-gray-50 transition-colors">
                     <td class="px-6 py-4">
-                        <p class="font-bold text-gray-900">Filtro de Aceite Sintético</p>
-                        <p class="text-xs text-gray-500">SKU: OIL-FLTR-99</p>
+                        <p class="font-bold text-gray-900">{{ $p['nombre'] ?? 'Sin nombre' }}</p>
+                        <p class="text-xs text-gray-500">SKU: {{ $p['sku'] ?? 'N/A' }}</p>
                     </td>
-                    <td class="px-6 py-4 text-sm text-gray-600">Motor</td>
-                    <td class="px-6 py-4 font-bold text-sidebar">$245.00</td>
+                    <td class="px-6 py-4 text-sm text-gray-600">ID: {{ $p['categoria_id'] ?? 'General' }}</td>
+                    <td class="px-6 py-4 font-bold text-sidebar">${{ number_format($p['precio'] ?? 0, 2) }}</td>
                     <td class="px-6 py-4">
-                        <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-bold">45 unidades</span>
+                        @if(($p['stock'] ?? 0) > 5)
+                            <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-bold">{{ $p['stock'] }} unidades</span>
+                        @elseif(($p['stock'] ?? 0) > 0)
+                            <span class="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-xs font-bold">{{ $p['stock'] }} unidades</span>
+                        @else
+                            <span class="bg-red-100 text-red-700 px-3 py-1 rounded-full text-xs font-bold">Agotado</span>
+                        @endif
                     </td>
                     <td class="px-6 py-4 text-right">
                         <div class="flex justify-end gap-2">
-                            <button onclick="window.location.href='{{ route('inventario.edit') }}'" class="p-2 text-blue-600 hover:bg-blue-50 rounded-lg">
+                            <button onclick="window.location.href='{{ route('inventario.edit', $p['id']) }}'" class="p-2 text-blue-600 hover:bg-blue-50 rounded-lg" title="Editar">
                                 <span class="material-symbols-outlined">edit</span>
                             </button>
-                            <button onclick="confirmarEliminar('Filtro de Aceite')" class="p-2 text-red-600 hover:bg-red-50 rounded-lg">
-                                <span class="material-symbols-outlined">delete</span>
-                            </button>
+                            <form action="{{ route('inventario.destroy', $p['id']) }}" method="POST" class="inline" onsubmit="return confirm('¿Estás seguro de eliminar el producto {{ $p['nombre'] }}? Esta acción no se puede deshacer.');">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="p-2 text-red-600 hover:bg-red-50 rounded-lg" title="Eliminar">
+                                    <span class="material-symbols-outlined">delete</span>
+                                </button>
+                            </form>
                         </div>
                     </td>
                 </tr>
+                @empty
+                <tr>
+                    <td colspan="5" class="px-6 py-8 text-center text-gray-500">
+                        <span class="material-symbols-outlined text-4xl mb-2 text-gray-300 block">inventory_2</span>
+                        No hay productos en el inventario.
+                    </td>
+                </tr>
+                @endforelse
             </tbody>
         </table>
     </div>
@@ -69,15 +88,10 @@
         const term = e.target.value.toLowerCase();
         const rows = document.querySelectorAll('#inventoryTable tbody tr');
         rows.forEach(row => {
+            if(!row.querySelector('td')) return; // skip empty messages
             const text = row.innerText.toLowerCase();
             row.style.display = text.includes(term) ? '' : 'none';
         });
     });
-
-    function confirmarEliminar(nombre) {
-        if(confirm(`¿Estás seguro de eliminar ${nombre}?`)) {
-            alert('Producto eliminado (Simulación)');
-        }
-    }
 </script>
 @endsection

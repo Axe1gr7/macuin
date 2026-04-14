@@ -14,10 +14,10 @@
 <body class="bg-bglight font-display text-gray-900 min-h-screen pb-10">
     <header class="bg-white shadow-sm sticky top-0 z-50">
         <div class="max-w-5xl mx-auto px-4 h-16 flex items-center">
-            <button onclick="window.location.href='pedidos.html'" class="text-gray-500 hover:text-primary transition-colors">
+            <button onclick="window.location.href='/pedidos'" class="text-gray-500 hover:text-primary transition-colors">
                 <span class="material-icons">arrow_back</span>
             </button>
-            <h1 class="ml-4 text-xl font-black text-secondary">Pedido #ORD-9921</h1>
+            <h1 class="ml-4 text-xl font-black text-secondary">Pedido #{{ pedido.numero_pedido }}</h1>
         </div>
     </header>
 
@@ -31,43 +31,45 @@
                         <div class="absolute left-6 top-6 h-16 w-0.5 bg-success"></div>
                         
                         <div class="relative flex items-start mb-8">
-                            <div class="flex-shrink-0 w-12 h-12 rounded-full bg-green-100 flex items-center justify-center border-2 border-white z-10">
-                                <span class="material-icons text-success text-xl">check</span>
+                            <div class="flex-shrink-0 w-12 h-12 rounded-full flex items-center justify-center border-2 border-white z-10 {% if pedido.estado_id >= 1 %}bg-green-100{% else %}bg-gray-100{% endif %}">
+                                <span class="material-icons {% if pedido.estado_id >= 1 %}text-success{% else %}text-gray-400{% endif %} text-xl">check</span>
                             </div>
                             <div class="ml-4 pt-2">
-                                <h3 class="text-lg font-bold">Confirmado</h3>
-                                <p class="text-sm text-gray-500">Orden recibida y pago verificado</p>
+                                <h3 class="text-lg font-bold {% if pedido.estado_id >= 1 %}text-gray-900{% else %}text-gray-400{% endif %}">Confirmado</h3>
+                                <p class="text-sm {% if pedido.estado_id >= 1 %}text-gray-500{% else %}text-gray-400{% endif %}">Orden recibida y pago verificado</p>
                             </div>
                         </div>
                         
                         <div class="relative flex items-start mb-8">
-                            <div class="flex-shrink-0 w-12 h-12 rounded-full bg-blue-50 flex items-center justify-center border-2 border-white z-10 ring-4 ring-secondary/20">
-                                <div class="w-8 h-8 rounded-full bg-secondary flex items-center justify-center text-white">
+                            <div class="flex-shrink-0 w-12 h-12 rounded-full flex items-center justify-center border-2 border-white z-10 {% if pedido.estado_id >= 2 %}bg-blue-50 ring-4 ring-secondary/20{% else %}bg-gray-100{% endif %}">
+                                <div class="w-8 h-8 rounded-full {% if pedido.estado_id >= 2 %}bg-secondary{% else %}bg-gray-300{% endif %} flex items-center justify-center text-white">
                                     <span class="material-icons text-sm">inventory_2</span>
                                 </div>
                             </div>
                             <div class="ml-4 pt-1">
-                                <h3 class="text-lg font-bold text-secondary">Surtido en Almacén</h3>
+                                <h3 class="text-lg font-bold {% if pedido.estado_id >= 2 %}text-secondary{% else %}text-gray-400{% endif %}">Surtido en Almacén</h3>
+                                {% if pedido.estado_id == 2 %}
                                 <p class="text-sm font-medium text-primary mt-1">En proceso</p>
                                 <p class="text-sm text-gray-500">Recolectando piezas para tu envío...</p>
+                                {% endif %}
                             </div>
                         </div>
 
                         <div class="relative flex items-start mb-8">
-                            <div class="flex-shrink-0 w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center border-2 border-white z-10">
-                                <span class="material-icons text-gray-400 text-lg">local_shipping</span>
+                            <div class="flex-shrink-0 w-12 h-12 rounded-full flex items-center justify-center border-2 border-white z-10 {% if pedido.estado_id >= 3 %}bg-yellow-100{% else %}bg-gray-100{% endif %}">
+                                <span class="material-icons {% if pedido.estado_id >= 3 %}text-yellow-600{% else %}text-gray-400{% endif %} text-lg">local_shipping</span>
                             </div>
                             <div class="ml-4 pt-2">
-                                <h3 class="text-lg font-bold text-gray-400">En Camino</h3>
+                                <h3 class="text-lg font-bold {% if pedido.estado_id >= 3 %}text-gray-900{% else %}text-gray-400{% endif %}">En Camino</h3>
                             </div>
                         </div>
 
                         <div class="relative flex items-start">
-                            <div class="flex-shrink-0 w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center border-2 border-white z-10">
-                                <span class="material-icons text-gray-400 text-lg">home</span>
+                            <div class="flex-shrink-0 w-12 h-12 rounded-full flex items-center justify-center border-2 border-white z-10 {% if pedido.estado_id >= 4 %}bg-green-100{% else %}bg-gray-100{% endif %}">
+                                <span class="material-icons {% if pedido.estado_id >= 4 %}text-success{% else %}text-gray-400{% endif %} text-lg">home</span>
                             </div>
                             <div class="ml-4 pt-2">
-                                <h3 class="text-lg font-bold text-gray-400">Entregado</h3>
+                                <h3 class="text-lg font-bold {% if pedido.estado_id >= 4 %}text-gray-900{% else %}text-gray-400{% endif %}">Entregado</h3>
                             </div>
                         </div>
                     </div>
@@ -77,8 +79,8 @@
                     <h2 class="text-lg font-bold mb-4 flex items-center text-secondary">
                         <span class="material-icons mr-2 text-primary">location_on</span> Detalles de Entrega
                     </h2>
-                    <p class="font-medium">Calle 12 Sur #450, Col. Centro<br>Querétaro, QRO. CP 76000</p>
-                    <p class="text-sm text-gray-500 mt-2">Ref: Casa blanca con portón negro.</p>
+                    <p class="font-medium">{{ direccion.calle_numero }}, Col. {{ direccion.colonia }}<br>{{ direccion.ciudad }}, {{ direccion.estado }} CP {{ direccion.codigo_postal }}</p>
+                    <p class="text-sm text-gray-500 mt-2">Apodo: {{ direccion.apodo }}</p>
                 </div>
             </div>
 
@@ -86,43 +88,47 @@
                 <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden flex-1 flex flex-col">
                     <h2 class="text-lg font-bold p-6 border-b border-gray-100 bg-gray-50">Resumen de Artículos</h2>
                     <ul class="divide-y divide-gray-100 flex-1">
+                        {% for d in detalles %}
                         <li class="p-6 flex items-center gap-4">
-                            <img src="https://via.placeholder.com/80" class="w-16 h-16 rounded-lg object-cover bg-gray-100">
+                            {% if d.url_imagen %}
+                            <img src="{{ d.url_imagen }}" class="w-16 h-16 rounded-lg object-cover bg-gray-100">
+                            {% else %}
+                            <div class="w-16 h-16 rounded-lg bg-gray-100 flex items-center justify-center"><span class="material-icons text-gray-300">image</span></div>
+                            {% endif %}
                             <div class="flex-1">
-                                <h4 class="font-bold">Kit de Embrague Luk</h4>
-                                <p class="text-sm text-gray-500">Cant: 1</p>
+                                <h4 class="font-bold">{{ d.producto_nombre }}</h4>
+                                <p class="text-sm text-gray-500">Cant: {{ d.cantidad }} | SKU: {{ d.sku }}</p>
                             </div>
-                            <p class="font-black">$1,850.00</p>
+                            <p class="font-black">${{ d.precio_unitario_historico }}</p>
                         </li>
-                        <li class="p-6 flex items-center gap-4">
-                            <img src="https://via.placeholder.com/80" class="w-16 h-16 rounded-lg object-cover bg-gray-100">
-                            <div class="flex-1">
-                                <h4 class="font-bold">Discos de Freno Brembo</h4>
-                                <p class="text-sm text-gray-500">Cant: 2</p>
-                            </div>
-                            <p class="font-black">$1,040.00</p>
-                        </li>
+                        {% endfor %}
                     </ul>
                     
                     <div class="bg-gray-50 p-6 border-t border-gray-100">
                         <div class="flex justify-between items-center mb-4 text-sm text-gray-600">
                             <span>Método de pago</span>
-                            <span class="font-bold text-gray-900"><span class="material-icons text-sm align-middle mr-1">credit_card</span> Visa •••• 1234</span>
+                            {% if metodo.tipo_metodo_pago_id == 1 or not metodo.tipo_metodo_pago_id %}
+                            <span class="font-bold text-gray-900"><span class="material-icons text-sm align-middle mr-1">credit_card</span> Tarjeta •••• {{ metodo.identificador_cuenta }}</span>
+                            {% else %}
+                            <span class="font-bold text-gray-900">PayPal / Otro</span>
+                            {% endif %}
                         </div>
                         <div class="flex justify-between items-end">
                             <span class="text-lg font-bold">Total Pagado</span>
-                            <span class="text-3xl font-black text-secondary">$2,890.00</span>
+                            <span class="text-3xl font-black text-secondary">${{ pedido.total_pedido }}</span>
                         </div>
                     </div>
                 </div>
 
                 <div class="mt-6 space-y-3">
-                    <button onclick="window.location.href='factura.html'" class="w-full bg-secondary hover:bg-blue-900 text-white font-bold py-3.5 rounded-xl transition-colors flex justify-center items-center gap-2 shadow-md">
+                    <a href="/factura?id={{ pedido.id }}" class="w-full bg-secondary hover:bg-blue-900 text-white font-bold py-3.5 rounded-xl transition-colors flex justify-center items-center gap-2 shadow-md">
                         <span class="material-icons">receipt_long</span> Ver Factura
-                    </button>
-                    <button onclick="window.location.href='cancelarpedido.html'" class="w-full bg-white border-2 border-danger text-danger hover:bg-red-50 font-bold py-3.5 rounded-xl transition-colors flex justify-center items-center gap-2">
+                    </a>
+                    {% if pedido.estado_id <= 2 %}
+                    <a href="/pedido/cancelar?id={{ pedido.id }}" class="w-full bg-white border-2 border-danger text-danger hover:bg-red-50 font-bold py-3.5 rounded-xl transition-colors flex justify-center items-center gap-2">
                         <span class="material-icons">cancel</span> Cancelar Pedido
-                    </button>
+                    </a>
+                    {% endif %}
                 </div>
             </div>
         </div>

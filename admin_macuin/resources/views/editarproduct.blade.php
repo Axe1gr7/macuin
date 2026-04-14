@@ -24,6 +24,16 @@
                     @csrf
                     @method('PUT') {{-- Directiva de Laravel para peticiones de actualización a la API --}}
 
+                    @error('api_error')
+                        <div class="mb-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg flex items-center gap-3">
+                            <span class="material-symbols-outlined shrink-0 text-red-500">error</span>
+                            <div>
+                                <p class="font-bold text-sm">Error al actualizar el producto</p>
+                                <p class="text-xs">{{ is_array($message) ? json_encode($message) : $message }} (¿Es posible que el SKU ya esté registrado en otro producto?)</p>
+                            </div>
+                        </div>
+                    @enderror
+
                     <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
                         <h3 class="text-lg font-bold mb-4 flex items-center gap-2">
                             <span class="material-symbols-outlined text-primary">info</span> Información General
@@ -44,8 +54,8 @@
                             
                             <div>
                                 <label class="text-sm font-medium text-gray-700">Precio ($) <span class="text-red-500">*</span></label>
-                                <input type="number" step="0.01" name="precio_venta" value="{{ old('precio_venta', $producto['precio_venta'] ?? '') }}" required class="mt-1 w-full rounded-lg border-gray-300 focus:ring-primary focus:border-primary">
-                                @error('precio_venta') <span class="text-xs text-red-500">{{ $message }}</span> @enderror
+                                <input type="number" step="0.01" name="precio" value="{{ old('precio', $producto['precio'] ?? '') }}" required class="mt-1 w-full rounded-lg border-gray-300 focus:ring-primary focus:border-primary">
+                                @error('precio') <span class="text-xs text-red-500">{{ $message }}</span> @enderror
                             </div>
                             
                             <div>
@@ -56,14 +66,36 @@
                             
                             <div>
                                 <label class="text-sm font-medium text-gray-700">Categoría <span class="text-red-500">*</span></label>
-                                <select name="categoria" required class="mt-1 w-full rounded-lg border-gray-300 focus:ring-primary focus:border-primary">
+                                <select name="categoria_id" required class="mt-1 w-full rounded-lg border-gray-300 focus:ring-primary focus:border-primary">
                                     <option value="">Selecciona una categoría...</option>
-                                    <option value="Sistema Eléctrico" {{ (old('categoria', $producto['categoria'] ?? '') == 'Sistema Eléctrico') ? 'selected' : '' }}>Sistema Eléctrico</option>
-                                    <option value="Motor" {{ (old('categoria', $producto['categoria'] ?? '') == 'Motor') ? 'selected' : '' }}>Motor</option>
-                                    <option value="Frenos" {{ (old('categoria', $producto['categoria'] ?? '') == 'Frenos') ? 'selected' : '' }}>Frenos</option>
-                                    <option value="Suspensión" {{ (old('categoria', $producto['categoria'] ?? '') == 'Suspensión') ? 'selected' : '' }}>Suspensión</option>
+                                    <option value="1" {{ (old('categoria_id', $producto['categoria_id'] ?? '') == '1') ? 'selected' : '' }}>Motor / Lubricantes</option>
+                                    <option value="2" {{ (old('categoria_id', $producto['categoria_id'] ?? '') == '2') ? 'selected' : '' }}>Frenos</option>
+                                    <option value="3" {{ (old('categoria_id', $producto['categoria_id'] ?? '') == '3') ? 'selected' : '' }}>Suspensión</option>
+                                    <option value="4" {{ (old('categoria_id', $producto['categoria_id'] ?? '') == '4') ? 'selected' : '' }}>Transmisión / Clutch</option>
+                                    <option value="5" {{ (old('categoria_id', $producto['categoria_id'] ?? '') == '5') ? 'selected' : '' }}>Sistema Eléctrico y Enfriamiento</option>
                                 </select>
-                                @error('categoria') <span class="text-xs text-red-500">{{ $message }}</span> @enderror
+                                @error('categoria_id') <span class="text-xs text-red-500">{{ $message }}</span> @enderror
+                            </div>
+                        </div>
+
+                        <h3 class="text-lg font-bold mb-4 mt-8 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-primary">description</span> Detalles y Medios
+                        </h3>
+                        
+                        <div class="grid grid-cols-1 gap-4">
+                            <div>
+                                <label class="text-sm font-medium text-gray-700">URL de la Imagen <span class="text-gray-400 text-xs font-normal">(Opcional pero recomendado)</span></label>
+                                <input type="url" name="url_imagen" value="{{ old('url_imagen', $producto['url_imagen'] ?? '') }}" placeholder="https://ejemplo.com/fotografia.jpg" class="mt-1 w-full rounded-lg border-gray-300 focus:ring-primary focus:border-primary">
+                            </div>
+                            
+                            <div>
+                                <label class="text-sm font-medium text-gray-700">Descripción General</label>
+                                <textarea name="descripcion" rows="3" class="mt-1 w-full rounded-lg border-gray-300 focus:ring-primary focus:border-primary" placeholder="Describe los beneficios y características del producto...">{{ old('descripcion', $producto['descripcion'] ?? '') }}</textarea>
+                            </div>
+                            
+                            <div>
+                                <label class="text-sm font-medium text-gray-700">Compatibilidad de Vehículos</label>
+                                <textarea name="compatibilidad" rows="2" class="mt-1 w-full rounded-lg border-gray-300 focus:ring-primary focus:border-primary" placeholder="Ej. Nissan March 2018-2022, Chevrolet Spark...">{{ old('compatibilidad', $producto['compatibilidad'] ?? '') }}</textarea>
                             </div>
                         </div>
                     </div>

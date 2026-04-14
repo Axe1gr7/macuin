@@ -9,26 +9,23 @@ class Usuario extends Authenticatable
 {
     use Notifiable;
 
-    protected $table = 'usuarios';          // Nombre de la tabla en BD
+    protected $table = 'usu.usuarios';
     protected $primaryKey = 'id';
+    protected $rememberTokenName = null;
 
-    // Los campos que se pueden llenar masivamente
     protected $fillable = [
         'nombre', 'correo', 'contrasena', 'rol_id', 'tipo_cliente_id', 'activo', 'telefono'
     ];
 
-    // Ocultar campos sensibles
     protected $hidden = [
-        'contrasena', 'remember_token',
+        'contrasena',
     ];
 
-    // Nombre del campo de correo (para autenticación)
     public function getAuthIdentifierName()
     {
-        return 'correo';   // ← IMPORTANTE: Usamos 'correo' en lugar de 'email'
+        return 'correo';
     }
 
-    // Nombre del campo de contraseña
     public function getAuthPassword()
     {
         return $this->contrasena;

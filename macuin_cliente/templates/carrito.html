@@ -15,69 +15,68 @@
     <header class="bg-white shadow-sm sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
             <div class="flex items-center gap-4">
-                <button onclick="window.location.href='Inicio.html'" class="text-gray-500 hover:text-primary"><span class="material-icons">arrow_back</span></button>
-                <h1 class="text-xl font-black text-secondary">Mi Carrito (2)</h1>
+                <a href="/inicio" class="text-gray-500 hover:text-primary"><span class="material-icons">arrow_back</span></a>
+                <h1 class="text-xl font-black text-secondary">Mi Carrito ({{ productos|length }})</h1>
             </div>
-            <button class="text-red-500 font-medium text-sm hover:underline">Vaciar</button>
         </div>
     </header>
 
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col lg:flex-row gap-8">
         <div class="flex-1 space-y-4" id="cartItems">
+            {% for p in productos %}
             <div class="cart-item bg-white rounded-xl shadow-sm border border-gray-100 p-4 flex gap-4 items-center">
-                <div class="w-20 h-20 bg-gray-100 rounded-lg flex items-center justify-center shrink-0">
+                <div class="w-16 h-16 sm:w-20 sm:h-20 bg-gray-100 rounded-lg flex items-center justify-center shrink-0 overflow-hidden">
+                    {% if p.url_imagen %}
+                    <img src="{{ p.url_imagen }}" class="w-full h-full object-cover">
+                    {% else %}
                     <span class="material-icons text-gray-400 text-3xl">image</span>
+                    {% endif %}
                 </div>
-                <div class="flex-1">
-                    <h3 class="font-bold">Balatas Cerámicas Delanteras</h3>
-                    <p class="text-gray-500 text-sm">SKU: 12345</p>
-                    <p class="text-primary font-black mt-1">$850.00</p>
+                <div class="flex-1 min-w-0">
+                    <h3 class="font-bold truncate" title="{{ p.nombre }}">{{ p.nombre }}</h3>
+                    <p class="text-gray-500 text-sm">SKU: {{ p.sku }}</p>
+                    <p class="text-primary font-black mt-1">${{ p.precio }} ud.</p>
                 </div>
                 <div class="flex flex-col items-end gap-2">
-                    <button class="text-red-400 hover:text-red-600 p-1" onclick="this.closest('.cart-item').remove()"><span class="material-icons text-xl">delete_outline</span></button>
-                    <div class="flex items-center border border-gray-200 rounded-md bg-gray-50 h-8">
-                        <button class="w-8 h-full flex items-center justify-center hover:bg-gray-200"><span class="material-icons text-sm">remove</span></button>
-                        <span class="w-8 text-center text-sm font-bold">1</span>
-                        <button class="w-8 h-full flex items-center justify-center hover:bg-gray-200"><span class="material-icons text-sm">add</span></button>
+                    <form action="/carrito/eliminar" method="POST">
+                        <input type="hidden" name="producto_id" value="{{ p.id }}">
+                        <button type="submit" class="text-red-400 hover:text-red-600 p-1"><span class="material-icons text-xl">delete_outline</span></button>
+                    </form>
+                    <div class="flex items-center border border-gray-200 rounded-md bg-gray-50 h-8 px-3">
+                        <span class="text-sm font-bold text-gray-700">Cant: {{ p.cantidad_carrito }}</span>
                     </div>
                 </div>
             </div>
-
-            <div class="cart-item bg-white rounded-xl shadow-sm border border-gray-100 p-4 flex gap-4 items-center">
-                <div class="w-20 h-20 bg-gray-100 rounded-lg flex items-center justify-center shrink-0">
-                    <span class="material-icons text-gray-400 text-3xl">image</span>
-                </div>
-                <div class="flex-1">
-                    <h3 class="font-bold">Filtro de Aceite Sintético</h3>
-                    <p class="text-gray-500 text-sm">SKU: 67890</p>
-                    <p class="text-primary font-black mt-1">$250.00</p>
-                </div>
-                <div class="flex flex-col items-end gap-2">
-                    <button class="text-red-400 hover:text-red-600 p-1" onclick="this.closest('.cart-item').remove()"><span class="material-icons text-xl">delete_outline</span></button>
-                    <div class="flex items-center border border-gray-200 rounded-md bg-gray-50 h-8">
-                        <button class="w-8 h-full flex items-center justify-center hover:bg-gray-200"><span class="material-icons text-sm">remove</span></button>
-                        <span class="w-8 text-center text-sm font-bold">2</span>
-                        <button class="w-8 h-full flex items-center justify-center hover:bg-gray-200"><span class="material-icons text-sm">add</span></button>
-                    </div>
-                </div>
+            {% else %}
+            <div class="text-center py-12 text-gray-500">
+                <span class="material-icons text-6xl text-gray-300 mb-4">remove_shopping_cart</span>
+                <p class="text-lg">Tu carrito está vacío.</p>
+                <a href="/inicio" class="text-primary font-bold hover:underline mt-2 inline-block">Ver Catálogo</a>
             </div>
+            {% endfor %}
         </div>
 
         <div class="lg:w-96 shrink-0">
             <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 sticky top-24">
                 <h3 class="font-bold text-lg mb-4">Resumen de Compra</h3>
                 <div class="space-y-3 mb-6 text-sm">
-                    <div class="flex justify-between text-gray-600"><span>Subtotal</span><span>$1,350.00</span></div>
-                    <div class="flex justify-between text-gray-600"><span>Envío</span><span class="text-green-600 font-bold">Gratis</span></div>
+                    <div class="flex justify-between text-gray-600"><span>Subtotal</span><span>${{ subtotal }}</span></div>
+                    <div class="flex justify-between text-gray-600"><span>Envío</span><span class="text-green-600 font-bold">Calculado en pago</span></div>
                     <div class="h-px bg-gray-200 my-2"></div>
                     <div class="flex justify-between items-end">
-                        <span class="text-lg font-bold">Total</span>
-                        <span class="text-3xl font-black text-secondary">$1,350.00</span>
+                        <span class="text-lg font-bold">Total Parcial</span>
+                        <span class="text-3xl font-black text-secondary">${{ total }}</span>
                     </div>
                 </div>
-                <button onclick="window.location.href='checkout.html'" class="w-full bg-primary hover:bg-orange-600 text-white font-bold py-4 rounded-lg shadow-md transition-colors flex items-center justify-center gap-2">
-                    <span class="material-icons">credit_card</span> FINALIZAR PEDIDO
+                {% if productos %}
+                <a href="/checkout" class="w-full bg-primary hover:bg-orange-600 text-white font-bold py-4 rounded-lg shadow-md transition-colors flex items-center justify-center gap-2">
+                    <span class="material-icons">local_shipping</span> IR AL CHECKOUT
+                </a>
+                {% else %}
+                <button disabled class="w-full bg-gray-300 text-gray-500 font-bold py-4 rounded-lg shadow-md flex items-center justify-center gap-2 cursor-not-allowed">
+                    <span class="material-icons">local_shipping</span> IR AL CHECKOUT
                 </button>
+                {% endif %}
             </div>
         </div>
     </main>

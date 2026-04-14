@@ -10,24 +10,32 @@
     <script>
         tailwind.config = { theme: { extend: { colors: { primary: "#ea580c", secondary: "#1e3a8a", bglight: "#f3f4f6" }, fontFamily: { display: ["Inter", "sans-serif"] } } } }
     </script>
+    <style>
+        @media print {
+            body { font-size: 12pt; background-color: white !important; }
+            .no-print { display: none !important; }
+            .print-shadow-none { box-shadow: none !important; border: none !important; }
+            @page { margin: 1cm; }
+        }
+    </style>
 </head>
 <body class="bg-bglight font-display text-gray-900 min-h-screen py-10 px-4">
     
-    <div class="max-w-[800px] mx-auto mb-6">
+    <div class="max-w-[800px] mx-auto mb-6 no-print">
         <button onclick="window.location.href='detallepedido.html'" class="flex items-center gap-2 text-gray-500 hover:text-secondary transition-colors font-bold">
             <span class="material-icons">arrow_back</span> Regresar al pedido
         </button>
     </div>
 
-    <div class="max-w-[800px] mx-auto bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100">
+    <div class="max-w-[800px] mx-auto bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100 print-shadow-none">
         
-        <div class="bg-secondary p-8 text-white flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
+        <div class="bg-secondary p-8 text-white flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6" style="print-color-adjust: exact; -webkit-print-color-adjust: exact;">
             <div>
                 <h1 class="text-3xl font-black tracking-tight mb-1">FACTURA</h1>
-                <p class="text-blue-200 font-medium">#ORD-9921</p>
+                <p class="text-blue-200 font-medium">#F-{{ factura.id|default('000') }} (ORD-{{ pedido.numero_pedido }})</p>
             </div>
-            <div class="flex gap-3">
-                <button class="bg-white/20 hover:bg-white/30 text-white font-bold p-3 rounded-lg transition-colors flex items-center" title="Descargar PDF">
+            <div class="flex gap-3 no-print">
+                <button onclick="window.print()" class="bg-white/20 hover:bg-white/30 text-white font-bold p-3 rounded-lg transition-colors flex items-center" title="Descargar / Guardar PDF">
                     <span class="material-icons">download</span>
                 </button>
                 <button onclick="window.print()" class="bg-primary hover:bg-orange-600 text-white font-bold py-3 px-5 rounded-lg transition-colors flex items-center gap-2 shadow-md">
@@ -48,10 +56,10 @@
                 </div>
                 <div>
                     <p class="text-primary font-bold text-xs uppercase tracking-widest mb-2">Facturar a</p>
-                    <h3 class="text-lg font-black text-gray-900">Carlos Rodríguez</h3>
+                    <h3 class="text-lg font-black text-gray-900">{{ cliente.nombre }}</h3>
                     <p class="text-sm text-gray-600 leading-relaxed mt-1">
-                        RFC: RODC900101ABC<br>
-                        Calle 12 Sur #450, Querétaro, QRO, CP 76000
+                        RFC: {{ factura.rfc }}<br>
+                        {{ direccion.calle_numero }}, {{ direccion.ciudad }}, {{ direccion.estado }}, CP {{ direccion.codigo_postal }}
                     </p>
                 </div>
             </div>
@@ -67,24 +75,17 @@
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100">
+                        {% for d in detalles %}
                         <tr>
                             <td class="py-4 px-4">
-                                <div class="font-bold text-gray-900">Kit de Embrague Luk</div>
-                                <div class="text-xs text-gray-500 font-mono mt-1">LUK-9921-A</div>
+                                <div class="font-bold text-gray-900">{{ d.producto_nombre }}</div>
+                                <div class="text-xs text-gray-500 font-mono mt-1">{{ d.sku }}</div>
                             </td>
-                            <td class="py-4 px-4 text-center font-medium">1</td>
-                            <td class="py-4 px-4 text-right text-gray-600">$1,594.83</td>
-                            <td class="py-4 px-4 text-right font-bold text-gray-900">$1,594.83</td>
+                            <td class="py-4 px-4 text-center font-medium">{{ d.cantidad }}</td>
+                            <td class="py-4 px-4 text-right text-gray-600">${{ d.precio_unitario_historico }}</td>
+                            <td class="py-4 px-4 text-right font-bold text-gray-900">${{ (d.precio_unitario_historico|float * d.cantidad) }}</td>
                         </tr>
-                        <tr>
-                            <td class="py-4 px-4">
-                                <div class="font-bold text-gray-900">Discos de Freno Brembo</div>
-                                <div class="text-xs text-gray-500 font-mono mt-1">BRM-5520-X</div>
-                            </td>
-                            <td class="py-4 px-4 text-center font-medium">2</td>
-                            <td class="py-4 px-4 text-right text-gray-600">$448.27</td>
-                            <td class="py-4 px-4 text-right font-bold text-gray-900">$896.55</td>
-                        </tr>
+                        {% endfor %}
                     </tbody>
                 </table>
             </div>
@@ -92,17 +93,17 @@
             <div class="flex flex-col md:flex-row md:justify-end bg-gray-50 p-6 rounded-xl border border-gray-100">
                 <div class="w-full md:w-80 space-y-3">
                     <div class="flex justify-between text-sm text-gray-600">
-                        <span>Subtotal</span>
-                        <span class="font-bold text-gray-900">$2,491.38</span>
+                        <span>Subtotal (Sin IVA)</span>
+                        <span class="font-bold text-gray-900">${{ '%0.2f'|format(factura.monto_total|float - factura.monto_iva|float) }}</span>
                     </div>
                     <div class="flex justify-between text-sm text-gray-600">
                         <span>IVA (16%)</span>
-                        <span class="font-bold text-gray-900">$398.62</span>
+                        <span class="font-bold text-gray-900">${{ '%0.2f'|format(factura.monto_iva|float) }}</span>
                     </div>
                     <div class="h-px bg-gray-200 my-2"></div>
                     <div class="flex justify-between items-end">
                         <span class="text-lg font-black uppercase text-secondary">Total</span>
-                        <span class="text-2xl font-black text-primary">$2,890.00</span>
+                        <span class="text-2xl font-black text-primary">${{ factura.monto_total }}</span>
                     </div>
                 </div>
             </div>

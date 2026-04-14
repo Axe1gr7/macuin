@@ -14,32 +14,66 @@ class ClienteController extends Controller
         $this->api = $api;
     }
 
-    /**
-     * Muestra la lista de clientes
-     */
     public function index()
     {
-        // Asumiendo que tus clientes están en el endpoint de usuarios de FastAPI
         $response = $this->api->get('usu/usuarios');
-        $clientes = $response->json() ?? [];
-        
+        $raw = $response->json() ?? [];
+
+        $tipoMap = [1 => 'Taller', 2 => 'Particular', 3 => 'General'];
+
+        $clientes = array_map(function ($c) use ($tipoMap) {
+            return [
+                'id_cliente'    => $c['id'],
+                'nombre'        => $c['nombre'],
+                'correo'        => $c['correo'],
+                'telefono'      => $c['telefono'],
+                'tipo'          => $tipoMap[$c['tipo_cliente_id'] ?? 2] ?? 'Particular',
+                'total_compras' => 0,
+                'activo'        => $c['activo'],
+            ];
+        }, $raw);
+
         return view('clientes', compact('clientes'));
     }
 
-    /**
-     * Muestra el formulario para crear un cliente
-     */
     public function create()
     {
         return view('crearcliente');
     }
 
-    /**
-     * Guarda el cliente en FastAPI
-     */
     public function store(Request $request)
     {
-        $this->api->post('usu/usuarios', $request->all());
-        return redirect()->route('clientes.index')->with('success', 'Cliente registrado');
+        $data = [
+            'rol_id'          => 2,
+            'tipo_cliente_id' => $request->tipo == 'taller' ? 1 : 2,
+            'nombre'          => $request->nombre,
+            'correo'          => $request->correo,
+            'telefono'        => $request->telefono,
+            'contrasena'      => hash('sha256', $request->password ?? 'macuin123'),
+            'activo'          => true,
+        ];
+
+        $this->api->post('usu/usuarios', $data);
+        return redirect()->route('clientes.index')->with('success', 'Cliente registrado exitosamente');
+    }
+
+    public function update(Request $request, $id)
+    {
+        $data = array_filter([
+            'nombre'          => $request->nombre,
+            'correo'          => $request->correo,
+            'telefono'        => $request->telefono,
+            'tipo_cliente_id' => $request->tipo == 'taller' ? 1 : 2,
+        ]);
+
+        $this->api->put("usu/usuarios/{$id}", $data);
+        return redirect()->route('clientes.index')->with('success', 'Cliente actualizado');
+    }
+
+    public function destroy($id)
+    {
+        $this->api->delete("usu/usuarios/{$id}");
+        return redirect()->route('clientes.index')->with('success', 'Cliente eliminado');
     }
 }
+

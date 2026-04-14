@@ -14,6 +14,12 @@
     </header>
 
     <div class="flex-1 overflow-y-auto p-8">
+        @if(session('success'))
+            <div class="mb-4 bg-green-100 border border-green-300 text-green-800 px-4 py-3 rounded-lg font-medium">
+                {{ session('success') }}
+            </div>
+        @endif
+
         <div class="bg-white rounded-xl shadow-sm border border-gray-200 flex flex-col">
             <div class="p-4 border-b border-gray-200 flex gap-3">
                 <div class="relative w-full max-w-sm">
@@ -38,7 +44,6 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-200 text-sm">
-                    {{-- Iteración dinámica de clientes enviados desde el Controlador --}}
                     @forelse($clientes ?? [] as $c)
                     <tr class="hover:bg-gray-50">
                         <td class="px-6 py-4 font-bold">
@@ -59,11 +64,17 @@
                         <td class="px-6 py-4 text-center font-bold">
                             ${{ number_format($c['total_compras'] ?? 0, 2) }}
                         </td>
-                        <td class="px-6 py-4 text-center">
-                            {{-- Se asume la existencia de una ruta de edición pasando el ID --}}
-                            <a href="{{ route('clientes.edit', $c['id_cliente'] ?? 1) }}" class="text-sidebar hover:text-primary font-medium transition-colors">
+                        <td class="px-6 py-4 text-center flex justify-center gap-2">
+                            <a href="{{ route('clientes.create') }}?editar={{ $c['id_cliente'] }}" class="text-sidebar hover:text-primary font-medium transition-colors" title="Editar">
                                 <span class="material-symbols-outlined">edit</span>
                             </a>
+                            <form method="POST" action="{{ route('clientes.destroy', $c['id_cliente']) }}" onsubmit="return confirm('¿Eliminar este cliente?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="text-red-500 hover:text-red-700" title="Eliminar">
+                                    <span class="material-symbols-outlined">delete</span>
+                                </button>
+                            </form>
                         </td>
                     </tr>
                     @empty

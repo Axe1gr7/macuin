@@ -21,26 +21,37 @@
             <p class="text-gray-500 text-sm font-medium mt-1">Tu tienda de autopartes online</p>
         </div>
 
+        {% if error %}
+        <div class="mb-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl font-medium text-sm">
+            {{ error }}
+        </div>
+        {% endif %}
+
+        {% if success %}
+        <div class="mb-4 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl font-medium text-sm">
+            {{ success }}
+        </div>
+        {% endif %}
+
         <div class="bg-white rounded-2xl shadow-xl border border-gray-100 p-8 sm:p-10 mb-6">
             <h2 class="text-2xl font-bold mb-6 text-center">Iniciar Sesión</h2>
-            <form onsubmit="event.preventDefault(); window.location.href='Inicio.html';" class="space-y-5">
+            <form action="/login" method="POST" class="space-y-5">
                 <div>
                     <label class="block text-sm font-bold text-gray-700 mb-1">Correo Electrónico</label>
                     <div class="relative">
                         <span class="material-icons absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">email</span>
-                        <input type="email" required class="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all" placeholder="ejemplo@correo.com">
+                        <input type="email" name="correo" required class="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all" placeholder="ejemplo@correo.com">
                     </div>
                 </div>
                 <div>
                     <label class="block text-sm font-bold text-gray-700 mb-1">Contraseña</label>
                     <div class="relative">
                         <span class="material-icons absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">lock</span>
-                        <input type="password" required class="w-full pl-11 pr-10 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all" placeholder="••••••••">
-                        <span class="material-icons absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 cursor-pointer hover:text-gray-600">visibility</span>
+                        <input type="password" name="password" required class="w-full pl-11 pr-10 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all" placeholder="••••••••">
                     </div>
                 </div>
                 <div class="flex justify-end">
-                    <a href="recuperar.html" class="text-sm font-medium text-secondary hover:underline">¿Olvidaste tu contraseña?</a>
+                    <a href="/recuperar" class="text-sm font-medium text-secondary hover:underline">¿Olvidaste tu contraseña?</a>
                 </div>
                 <button type="submit" class="w-full bg-primary hover:bg-orange-700 text-white font-bold py-3.5 rounded-xl shadow-md transition-colors mt-2">
                     INGRESAR
@@ -49,8 +60,8 @@
         </div>
 
         <p class="text-sm text-gray-500 text-center">
-            ¿No tienes cuenta? 
-            <a href="crearcuent.html" class="font-bold text-secondary hover:underline">Regístrate aquí</a>
+            ¿No tienes cuenta?
+            <a href="/crear-cuenta" class="font-bold text-secondary hover:underline">Regístrate aquí</a>
         </p>
     </div>
 </body>

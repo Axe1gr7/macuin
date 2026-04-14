@@ -5,11 +5,10 @@ namespace App\Http\Controllers;
 use App\Services\ApiService;
 use Illuminate\Http\Request;
 
-class GestionPedidosController extends Controller
+class InventoryController extends Controller
 {
     protected $api;
 
-    // Inyectamos el servicio de FastAPI
     public function __construct(ApiService $api)
     {
         $this->api = $api;
@@ -17,10 +16,46 @@ class GestionPedidosController extends Controller
 
     public function index()
     {
-        // Llamas a la ruta de operaciones de tu FastAPI
-        $response = $this->api->get('ope/pedidos');
-        $pedidos = $response->json() ?? [];
-        
-        return view('gestiondepedidos', compact('pedidos'));
+        $response = $this->api->get('inv/inventario');
+        $productos = $response->json() ?? [];
+        return view('inventario', compact('productos'));
+    }
+
+    public function create()
+    {
+        return view('crearproducto');
+    }
+
+    public function store(Request $request)
+    {
+        $response = $this->api->post('inv/productos', $request->except(['_token', '_method']));
+        if ($response->successful()) {
+            return redirect()->route('inventario.index')->with('success', 'Producto creado exitosamente');
+        }
+        $error = $response->json('detail') ?? 'El SKU ya existe o los datos son inválidos.';
+        return redirect()->back()->withInput()->withErrors(['api_error' => $error]);
+    }
+
+    public function edit($id)
+    {
+        $response = $this->api->get("inv/productos/{$id}");
+        $producto = $response->json();
+        return view('editarproduct', compact('producto'));
+    }
+
+    public function update(Request $request, $id)
+    {
+        $response = $this->api->put("inv/productos/{$id}", $request->except(['_token', '_method']));
+        if ($response->successful()) {
+            return redirect()->route('inventario.index')->with('success', 'Producto actualizado');
+        }
+        $error = $response->json('detail') ?? 'No se pudo actualizar. El SKU ya existe o los datos son inválidos.';
+        return redirect()->back()->withInput()->withErrors(['api_error' => $error]);
+    }
+
+    public function destroy($id)
+    {
+        $this->api->delete("inv/productos/{$id}");
+        return redirect()->route('inventario.index')->with('success', 'Producto eliminado');
     }
 }

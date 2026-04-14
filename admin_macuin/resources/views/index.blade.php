@@ -13,13 +13,13 @@
         <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
             <div class="flex justify-between items-start">
                 <div>
-                    <p class="text-sm font-medium text-gray-500">Ventas del Mes</p>
-                    <p class="text-2xl font-black mt-1">$45,285</p>
+                    <p class="text-sm font-medium text-gray-500">Ventas Registradas</p>
+                    <p class="text-2xl font-black mt-1">${{ number_format($ventasMes, 2) }}</p>
                 </div>
                 <span class="material-symbols-outlined text-primary bg-orange-50 p-2 rounded-lg">payments</span>
             </div>
             <p class="text-xs text-green-600 font-bold mt-4 flex items-center gap-1">
-                <span class="material-symbols-outlined text-xs">trending_up</span> +12.5% vs mes anterior
+                <span class="material-symbols-outlined text-xs">trending_up</span> Actualizado en tiempo real
             </p>
         </div>
         </div>
@@ -41,12 +41,24 @@
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100">
+                        @forelse($ultimosPedidos as $p)
                         <tr>
-                            <td class="px-6 py-4 font-medium">#ORD-7721</td>
-                            <td class="px-6 py-4">Juan Pérez</td>
-                            <td class="px-6 py-4"><span class="px-2 py-1 bg-green-100 text-green-700 rounded-full text-[10px] font-bold">ENTREGADO</span></td>
-                            <td class="px-6 py-4 font-bold">$1,250.00</td>
+                            <td class="px-6 py-4 font-medium">#{{ $p['numero_pedido'] ?? 'ORD-'.$p['id'] }}</td>
+                            <td class="px-6 py-4">{{ $p['cliente_nombre'] ?? 'User '.$p['usuario_id'] }}</td>
+                            <td class="px-6 py-4">
+                                @if(isset($p['estado_id']) && $p['estado_id'] == 4)
+                                <span class="px-2 py-1 bg-green-100 text-green-700 rounded-full text-[10px] font-bold">ENTREGADO</span>
+                                @elseif(isset($p['estado_id']) && $p['estado_id'] >= 5)
+                                <span class="px-2 py-1 bg-red-100 text-red-700 rounded-full text-[10px] font-bold">CANCELADO</span>
+                                @else
+                                <span class="px-2 py-1 bg-yellow-100 text-yellow-700 rounded-full text-[10px] font-bold">EN PROCESO</span>
+                                @endif
+                            </td>
+                            <td class="px-6 py-4 font-bold">${{ number_format($p['total_pedido'] ?? 0, 2) }}</td>
                         </tr>
+                        @empty
+                        <tr><td colspan="4" class="px-6 py-4 text-center text-gray-400">Sin pedidos recientes</td></tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>
@@ -55,16 +67,20 @@
         <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
             <h3 class="font-bold text-gray-900 mb-4">Stock Crítico</h3>
             <div class="space-y-4">
+                @forelse($stockCritico as $sc)
                 <div class="flex justify-between items-center bg-red-50 p-3 rounded-lg border border-red-100">
                     <div class="flex items-center gap-3">
                         <span class="material-symbols-outlined text-red-600">warning</span>
-                        <div>
-                            <p class="font-bold text-sm">Bujía Iridium</p>
-                            <p class="text-xs text-gray-500">SKU: SPK-5501</p>
+                        <div class="flex-1 overflow-hidden">
+                            <p class="font-bold text-sm truncate" title="{{ $sc['nombre'] }}">{{ $sc['nombre'] }}</p>
+                            <p class="text-xs text-gray-500">SKU: {{ $sc['sku'] }}</p>
                         </div>
                     </div>
-                    <p class="font-black text-red-600">0 uds</p>
+                    <p class="font-black text-red-600 ml-2">{{ $sc['stock'] }} uds</p>
                 </div>
+                @empty
+                <p class="text-sm text-gray-400 text-center py-4">Inventario sano. No hay elementos críticos.</p>
+                @endforelse
             </div>
         </div>
     </div>
