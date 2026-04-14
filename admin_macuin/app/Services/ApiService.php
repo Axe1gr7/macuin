@@ -12,9 +12,9 @@ class ApiService
 
     public function __construct()
     {
-        $this->baseUrl = "http://localhost:8001/v1"; // Ajusta según tu IP de Docker
-        $this->user = env('API_USER', 'root@admin.com');
-        $this->pass = env('API_PASS', 'admin123');
+        $this->baseUrl = env('API_URL', 'http://api_fastapi:8001/v1');
+        $this->user = env('MASTER_USER', 'user_macuin');
+        $this->pass = env('MASTER_PASSWORD', 'password_macuin');
     }
 
     public function get($endpoint)

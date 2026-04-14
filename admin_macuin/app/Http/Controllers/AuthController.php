@@ -26,8 +26,8 @@ class AuthController extends Controller
         // Buscar el usuario por su correo (campo 'correo' en la BD)
         $user = \App\Models\Usuario::where('correo', $credentials['email'])->first();
 
-        // Verificar si existe y si la contraseña es correcta
-        if (!$user || !Hash::check($credentials['password'], $user->contrasena)) {
+        // Verificar si existe y si la contraseña (en SHA256) es correcta
+        if (!$user || hash('sha256', $credentials['password']) !== $user->contrasena) {
             return back()->withErrors([
                 'email' => 'Las credenciales no coinciden con nuestros registros.',
             ])->onlyInput('email');

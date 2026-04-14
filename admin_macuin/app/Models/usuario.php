@@ -14,7 +14,7 @@ class Usuario extends Authenticatable
 
     // Los campos que se pueden llenar masivamente
     protected $fillable = [
-        'nombre', 'correo', 'contrasena', 'rol_id', 'tipo_cliente_id', 'activo'
+        'nombre', 'correo', 'contrasena', 'rol_id', 'tipo_cliente_id', 'activo', 'telefono'
     ];
 
     // Ocultar campos sensibles
