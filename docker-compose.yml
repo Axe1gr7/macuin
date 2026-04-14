@@ -22,6 +22,11 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./init_db/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME} -d ${DB_DATABASE}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
     networks:
       - macuin_network
 
@@ -46,16 +51,17 @@ services:
   # ADMINISTRACIÓN (Laravel)
   admin_laravel:
     build: 
-      context: ./admin_macuin      # Ruta correcta a tu proyecto Laravel
+      context: ./admin_macuin
     container_name: server_laravel_admin
     restart: always
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     ports:
       - "8000:8000"
     volumes:
-      - ./admin_macuin:/var/www    # Código fuente (bind mount)
-      - /var/www/vendor            # Volumen anónimo: preserva vendor dentro del contenedor
+      - ./admin_macuin:/var/www
+      - /var/www/vendor
     env_file: .env
     networks:
       - macuin_network
