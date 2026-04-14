@@ -1,6 +1,3 @@
-# ----------------------------
-# | IMPORTACIONES NECESARIAS |
-# ----------------------------
 
 import hashlib
 from sqlalchemy.orm import Session
@@ -8,15 +5,10 @@ from sqlalchemy.exc import SQLAlchemyError, IntegrityError
 from fastapi import HTTPException, status
 
 
-# ----------------------------
-# | FUNCIONES CRUD GENERALES |
-# ----------------------------
 
-# HASHEAR LA CONTRASEÑA DEL USUARIO ANTES DE GUARDARLA EN LA BASE DE DATOS
 def hash_password(password: str) -> str:
     return hashlib.sha256(password.encode()).hexdigest()
 
-# OBTENER TODOS LOS REGISTROS DE UN MODELO ORM ESPECIFICADO
 def get_all(db: Session, modelo):
     try:
         return db.query(modelo).all()
@@ -26,7 +18,6 @@ def get_all(db: Session, modelo):
             detail = f"Error al obtener los registros: {str(e)}"
         )
 
-# BUSCAR UN REGISTRO POR SU ID
 def get_by_id(db: Session, modelo, id_registro: int):
     try:
         registro = db.query(modelo).filter(modelo.id == id_registro).first()
@@ -44,12 +35,10 @@ def get_by_id(db: Session, modelo, id_registro: int):
             detail = f"Error al buscar el registro: {str(e)}"
         )
         
-# CREAR UN REGISTRO
 def create_record(db: Session, modelo, schema_create):
     try:
         data = schema_create.model_dump()
         
-        # SI LA TABLA TIENE EL ATRIBUTO: "contrasena", SE HASHEA; SI NO, SE IGNORA
         if "contrasena" in data and data["contrasena"]:
             data["contrasena"] = hash_password(data["contrasena"])
             
@@ -72,12 +61,10 @@ def create_record(db: Session, modelo, schema_create):
             detail=f"Error al crear el registro: {str(e)}"
         )
         
-# ACTUALIZAR UN REGISTRO POR SU ID
 def update_record(db: Session, modelo, id_registro: int, schema_update):
     registro_db = get_by_id(db, modelo, id_registro)
     
     try:
-        # SOLO SE ACTUALIZAN LOS DATOS ENVIADOS POR EL USUARIO
         update_data = schema_update.model_dump(exclude_unset=True)
         
         if "contrasena" in update_data and update_data["contrasena"]:
@@ -103,19 +90,16 @@ def update_record(db: Session, modelo, id_registro: int, schema_update):
             detail = f"Error al actualizar el registro: {str(e)}"
         )
         
-# ELIMINAR UN REGISTRO POR SU ID
 def delete_record(db: Session, modelo, id_registro: int):
     registro_db = get_by_id(db, modelo, id_registro)
     try:
         
-        # SI EL MODELO TIENE EL ATRIBUTO: "activo", SE HACE BORRADO LÓGICO
         if hasattr(registro_db, 'activo'):
             registro_db.activo = False
             db.commit()
             db.refresh(registro_db)
             return {"message": "Registro eliminado (lógicamente)"}
         
-        # SI NO TIENE DICHO ATRIBUTO, SE HACE BORRADO FÍSICO
         db.delete(registro_db)
         db.commit()
         return {"message": "Registro eliminado (físicamente)"}
@@ -133,7 +117,6 @@ def delete_record(db: Session, modelo, id_registro: int):
             detail = f"Error al eliminar registro: {str(e)}"
         )
         
-# BUSCAR UN REGISTRO POR UN CAMPO ESPECÍFICO (PARA LOGIN)
 def get_by_field(db: Session, modelo, field_name: str, value: str):
     try:
         return db.query(modelo).filter(getattr(modelo, field_name) == value).first()

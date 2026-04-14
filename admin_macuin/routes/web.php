@@ -25,7 +25,6 @@ Route::middleware(['auth'])->group(function () {
         }
         $ultimosPedidos = array_slice(array_reverse($ultimosPedidos), 0, 5);
 
-        // Try binding user to each order if possible (Optional, we'll just display user ID if not fetched to save API calls)
         foreach($ultimosPedidos as &$up) {
             $uResp = $api->get('usu/usuarios/' . $up['usuario_id']);
             $up['cliente_nombre'] = $uResp->json()['nombre'] ?? 'Desconocido';
@@ -38,13 +37,59 @@ Route::middleware(['auth'])->group(function () {
             return ($item['stock'] ?? 0) <= 5;
         });
         
-        // Sort ascending by stock
         usort($stockCritico, function($a, $b) {
             return $a['stock'] <=> $b['stock'];
         });
         $stockCritico = array_slice($stockCritico, 0, 5);
 
-        return view('index', compact('ventasMes', 'ultimosPedidos', 'stockCritico'));
+        $pedidosPorMes = [];
+        $articulosPorMes = [];
+        for ($i = 5; $i >= 0; $i--) {
+            $mes = date('Y-m', strtotime("-$i months"));
+            $pedidosPorMes[$mes] = 0;
+            $articulosPorMes[$mes] = 0;
+        }
+
+        foreach ($pedidos as $p) {
+            $estado = $p['estado_id'] ?? 1;
+            if ($estado != 5 && isset($p['fecha_hora_registro'])) {
+                $mes = date('Y-m', strtotime($p['fecha_hora_registro']));
+                if (isset($pedidosPorMes[$mes])) {
+                    $pedidosPorMes[$mes] += 1;
+                }
+            }
+        }
+
+        foreach ($productos as $inv) {
+            if (isset($inv['fecha_hora_registro'])) {
+                $mes = date('Y-m', strtotime($inv['fecha_hora_registro']));
+                if (isset($articulosPorMes[$mes])) {
+                    $articulosPorMes[$mes] += 1;
+                }
+            }
+        }
+
+        $mesesNombres = [
+            '01'=>'Ene', '02'=>'Feb', '03'=>'Mar', '04'=>'Abr', 
+            '05'=>'May', '06'=>'Jun', '07'=>'Jul', '08'=>'Ago', 
+            '09'=>'Sep', '10'=>'Oct', '11'=>'Nov', '12'=>'Dic'
+        ];
+
+        $labels = [];
+        $dataPedidos = [];
+        $dataArticulos = [];
+        foreach ($pedidosPorMes as $k => $v) {
+            $parts = explode('-', $k);
+            $labels[] = '"' . $mesesNombres[$parts[1]] . ' ' . $parts[0] . '"';
+            $dataPedidos[] = $v;
+            $dataArticulos[] = $articulosPorMes[$k];
+        }
+
+        $labelsStr = implode(',', $labels);
+        $dataPedidosStr = implode(',', $dataPedidos);
+        $dataArticulosStr = implode(',', $dataArticulos);
+
+        return view('index', compact('ventasMes', 'ultimosPedidos', 'stockCritico', 'labelsStr', 'dataPedidosStr', 'dataArticulosStr'));
     })->name('dashboard');
 
     Route::get('/inventario', [InventoryController::class, 'index'])->name('inventario.index');
@@ -62,7 +107,8 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('/pedidos', [GestionPedidosController::class, 'index'])->name('pedidos.index');
     Route::post('/pedidos', [GestionPedidosController::class, 'store'])->name('pedidos.store');
+    Route::put('/pedidos/{id}', [GestionPedidosController::class, 'update'])->name('pedidos.update');
 
-    Route::get('/reportes', [ReportesController::class, 'index'])->name('reportes.index');
+    Route::post('/exportar/{formato}', [ReportesController::class, 'exportarTabla'])->name('reportes.exportar');
 
 });

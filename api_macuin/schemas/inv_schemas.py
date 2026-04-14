@@ -1,6 +1,3 @@
-# ----------------------------
-# | IMPORTACIONES NECESARIAS |
-# ----------------------------
 
 from pydantic import BaseModel
 from typing import Optional
@@ -8,11 +5,7 @@ from decimal import Decimal
 from api_macuin.schemas.grl_schemas import DBResponseBase
 
 
-# ---------------------------------
-# | MODELOS DE DATOS CON pydantic |
-# ---------------------------------
 
-# PRODUCTOS
 class ProductoBase(BaseModel):
     categoria_id: int
     sku: str

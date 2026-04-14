@@ -4,14 +4,12 @@
 
 @section('content')
     <div class="flex flex-col h-full relative overflow-hidden">
-        {{-- Cabecera / Botón Regresar --}}
         <header class="bg-white px-6 py-4 flex items-center border-b border-gray-200 flex-shrink-0">
             <a href="{{ route('inventario.index') }}" class="flex items-center gap-2 text-gray-500 hover:text-sidebar font-medium transition-colors">
                 <span class="material-symbols-outlined">arrow_back</span> Regresar al Catálogo
             </a>
         </header>
 
-        {{-- Contenedor del Formulario --}}
         <div class="flex-1 overflow-y-auto p-6 pb-24">
             <div class="max-w-4xl mx-auto flex flex-col gap-6">
                 <div>
@@ -19,10 +17,9 @@
                     <p class="text-gray-500 mt-1">Modifica la información general e inventario.</p>
                 </div>
 
-                {{-- Formulario apuntando a la ruta de actualización en el Controlador --}}
-                <form action="{{ route('inventario.update', $producto['id_producto'] ?? $producto['id']) }}" method="POST" id="editProductoForm">
+                <form action="{{ route('inventario.update', $producto['id_producto'] ?? $producto['id']) }}" method="POST" id="editProductoForm" enctype="multipart/form-data">
                     @csrf
-                    @method('PUT') {{-- Directiva de Laravel para peticiones de actualización a la API --}}
+                    @method('PUT') 
 
                     @error('api_error')
                         <div class="mb-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg flex items-center gap-3">
@@ -84,8 +81,11 @@
                         
                         <div class="grid grid-cols-1 gap-4">
                             <div>
-                                <label class="text-sm font-medium text-gray-700">URL de la Imagen <span class="text-gray-400 text-xs font-normal">(Opcional pero recomendado)</span></label>
-                                <input type="url" name="url_imagen" value="{{ old('url_imagen', $producto['url_imagen'] ?? '') }}" placeholder="https://ejemplo.com/fotografia.jpg" class="mt-1 w-full rounded-lg border-gray-300 focus:ring-primary focus:border-primary">
+                                <label class="text-sm font-medium text-gray-700">Subir Nueva Fotografía <span class="text-gray-400 text-xs font-normal">(Opcional. Ignorar si quieres conservar la imagen anterior)</span></label>
+                                <input type="file" name="imagen_archivo" accept="image/*" class="mt-1 w-full rounded-lg border border-gray-300 focus:ring-primary focus:border-primary file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-orange-50 file:text-primary hover:file:bg-orange-100 cursor-pointer">
+                                @if(isset($producto['url_imagen']) && $producto['url_imagen'])
+                                <p class="text-xs text-blue-600 mt-2">Fotografía actual: <a href="{{ $producto['url_imagen'] }}" target="_blank" class="underline">Ver archivo</a></p>
+                                @endif
                             </div>
                             
                             <div>
@@ -103,13 +103,11 @@
             </div>
         </div>
 
-        {{-- Barra de Acciones Fija --}}
         <div class="absolute bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 z-10">
             <div class="max-w-4xl mx-auto flex justify-end gap-4">
                 <a href="{{ route('inventario.index') }}" class="px-6 py-2.5 rounded-lg border border-gray-300 font-semibold text-gray-700 hover:bg-gray-50 transition-colors">
                     Cancelar
                 </a>
-                {{-- Botón de Submit conectado al formulario --}}
                 <button type="submit" form="editProductoForm" id="btnActualizar" class="px-6 py-2.5 rounded-lg bg-sidebar text-white font-bold hover:bg-blue-900 flex items-center gap-2 shadow-lg transition-all">
                     <span class="material-symbols-outlined">save</span> GUARDAR CAMBIOS
                 </button>
@@ -125,7 +123,7 @@
         const btn = document.getElementById('btnActualizar');
 
         form.addEventListener('submit', function() {
-            // Animación de guardado mientras Laravel envía el PUT a FastAPI
+
             btn.innerHTML = '<span class="material-symbols-outlined animate-spin">sync</span> GUARDANDO...';
             btn.classList.add('opacity-75', 'cursor-not-allowed');
         });

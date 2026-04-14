@@ -1,17 +1,10 @@
-# ----------------------------
-# | IMPORTACIONES NECESARIAS |
-# ----------------------------
 
 from pydantic import BaseModel, EmailStr
 from typing import Optional
 from api_macuin.schemas.grl_schemas import DBResponseBase
 
 
-# ---------------------------------
-# | MODELOS DE DATOS CON pydantic |
-# ---------------------------------
 
-# USUARIOS
 class UsuarioBase(BaseModel):
     rol_id: int
     tipo_cliente_id: Optional[int] = None
@@ -34,7 +27,6 @@ class UsuarioUpdate(BaseModel):
 
 class UsuarioResponse(UsuarioBase, DBResponseBase): pass
 
-# DIRECCIONES
 class DireccionBase(BaseModel):
     usuario_id: int
     apodo: str
@@ -63,7 +55,6 @@ class DireccionUpdate(BaseModel):
 
 class DireccionResponse(DireccionBase, DBResponseBase): pass
 
-# MÉTODOS DE PAGO
 class MetodoPagoBase(BaseModel):
     usuario_id: int
     tipo_metodo_pago_id: Optional[int] = None

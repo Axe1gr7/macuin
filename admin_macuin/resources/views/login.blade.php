@@ -39,7 +39,6 @@
                 </div>
             @endif
             
-            {{-- CORRECCIÓN AQUÍ: Cambiado route('login') por route('login.post') --}}
             <form method="POST" action="{{ route('login.post') }}" class="flex flex-col gap-5">
                 @csrf
 

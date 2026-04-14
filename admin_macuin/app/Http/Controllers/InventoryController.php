@@ -17,7 +17,12 @@ class InventoryController extends Controller
     public function index()
     {
         $response = $this->api->get('inv/inventario');
-        $productos = $response->json() ?? [];
+        $raw = $response->json() ?? [];
+
+        $productos = array_filter($raw, function ($p) {
+            return !isset($p['activo']) || $p['activo'] === true;
+        });
+
         return view('inventario', compact('productos'));
     }
 
@@ -28,7 +33,15 @@ class InventoryController extends Controller
 
     public function store(Request $request)
     {
-        $response = $this->api->post('inv/productos', $request->except(['_token', '_method']));
+        $data = $request->except(['_token', '_method', 'imagen_archivo']);
+        if ($request->hasFile('imagen_archivo')) {
+            $file = $request->file('imagen_archivo');
+            $filename = time() . '_' . $file->getClientOriginalName();
+            $file->move(public_path('uploads'), $filename);
+            $data['url_imagen'] = url('uploads/' . $filename);
+        }
+
+        $response = $this->api->post('inv/productos', $data);
         if ($response->successful()) {
             return redirect()->route('inventario.index')->with('success', 'Producto creado exitosamente');
         }
@@ -45,7 +58,15 @@ class InventoryController extends Controller
 
     public function update(Request $request, $id)
     {
-        $response = $this->api->put("inv/productos/{$id}", $request->except(['_token', '_method']));
+        $data = $request->except(['_token', '_method', 'imagen_archivo']);
+        if ($request->hasFile('imagen_archivo')) {
+            $file = $request->file('imagen_archivo');
+            $filename = time() . '_' . $file->getClientOriginalName();
+            $file->move(public_path('uploads'), $filename);
+            $data['url_imagen'] = url('uploads/' . $filename);
+        }
+
+        $response = $this->api->put("inv/productos/{$id}", $data);
         if ($response->successful()) {
             return redirect()->route('inventario.index')->with('success', 'Producto actualizado');
         }

@@ -1,6 +1,3 @@
-# ----------------------------
-# | IMPORTACIONES NECESARIAS |
-# ----------------------------
 
 from pydantic import BaseModel
 from typing import Optional
@@ -9,11 +6,7 @@ from datetime import datetime
 from api_macuin.schemas.grl_schemas import BaseID, DBResponseBase
 
 
-# ---------------------------------
-# | MODELOS DE DATOS CON pydantic |
-# ---------------------------------
 
-# PEDIDOS
 class PedidoBase(BaseModel):
     usuario_id: int
     estado_id: int
@@ -34,7 +27,6 @@ class PedidoUpdate(BaseModel):
 
 class PedidoResponse(PedidoBase, DBResponseBase): pass
 
-# DETALLES DE PEDIDOS
 class DetallePedidoBase(BaseModel):
     pedido_id: int
     producto_id: int
@@ -51,7 +43,6 @@ class DetallePedidoUpdate(BaseModel):
 
 class DetallePedidoResponse(DetallePedidoBase, BaseID): pass
 
-# FACTURAS
 class FacturaBase(BaseModel):
     pedido_id: int
     rfc: str

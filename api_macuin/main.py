@@ -6,6 +6,7 @@ from api_macuin.endpoints import (
     inv_endpoints,
     ope_endpoints,
     aud_endpoints,
+    rep_endpoints,
     auth_endpoints
 )
 
@@ -28,6 +29,7 @@ app.include_router(usu_endpoints.router)
 app.include_router(inv_endpoints.router)
 app.include_router(ope_endpoints.router)
 app.include_router(aud_endpoints.router)
+app.include_router(rep_endpoints.router)
 app.include_router(auth_endpoints.router)
 
 @app.get("/", tags=["INICIO"])

@@ -6,3 +6,7 @@ python-dotenv
 pydantic
 pydantic-settings
 email-validator
+pandas
+openpyxl
+fpdf2
+python-docx

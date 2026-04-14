@@ -30,7 +30,20 @@
                     <option value="todos">Todos los Tipos</option>
                     <option value="taller">Taller Mecánico</option>
                     <option value="particular">Particular</option>
+                    <option value="admin">Administrador</option>
                 </select>
+
+                <div class="flex gap-2 min-w-max border-l border-gray-200 pl-4 ml-auto">
+                    <button onclick="exportarVisible('clientes', 'excel')" class="flex items-center gap-1 bg-green-50 text-green-700 px-3 py-2 rounded-lg hover:bg-green-100 transition-colors" title="Exportar a Excel">
+                        <span class="material-symbols-outlined text-base">table</span> Excel
+                    </button>
+                    <button onclick="exportarVisible('clientes', 'word')" class="flex items-center gap-1 bg-blue-50 text-blue-700 px-3 py-2 rounded-lg hover:bg-blue-100 transition-colors" title="Exportar a Word">
+                        <span class="material-symbols-outlined text-base">description</span> Word
+                    </button>
+                    <button onclick="exportarVisible('clientes', 'pdf')" class="flex items-center gap-1 bg-red-50 text-red-700 px-3 py-2 rounded-lg hover:bg-red-100 transition-colors" title="Exportar a PDF">
+                        <span class="material-symbols-outlined text-base">picture_as_pdf</span> PDF
+                    </button>
+                </div>
             </div>
             
             <table class="w-full text-left border-collapse" id="clientTable">
@@ -45,7 +58,11 @@
                 </thead>
                 <tbody class="divide-y divide-gray-200 text-sm">
                     @forelse($clientes ?? [] as $c)
-                    <tr class="hover:bg-gray-50">
+                    @if(!isset($c['activo']) || $c['activo'] == true)
+                    @php
+                        $fecha = isset($c['fecha_hora_registro']) ? substr($c['fecha_hora_registro'], 0, 10) : '2000-01-01';
+                    @endphp
+                    <tr data-date="{{ $fecha }}" class="hover:bg-gray-50 border-b filterbgclient">
                         <td class="px-6 py-4 font-bold">
                             {{ $c['nombre'] ?? 'Sin Nombre' }}
                             <div class="text-xs text-gray-500 font-normal">ID: CLI-{{ $c['id_cliente'] ?? $loop->iteration }}</div>
@@ -57,6 +74,8 @@
                         <td class="px-6 py-4">
                             @if(isset($c['tipo']) && strtolower($c['tipo']) == 'taller')
                                 <span class="bg-gray-200 text-gray-800 px-2 py-1 rounded text-xs font-bold uppercase">Taller</span>
+                            @elseif(isset($c['tipo']) && strtolower($c['tipo']) == 'admin')
+                                <span class="bg-purple-100 text-purple-800 px-2 py-1 rounded text-xs font-bold uppercase">Administrador</span>
                             @else
                                 <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs font-bold uppercase">{{ $c['tipo'] ?? 'Particular' }}</span>
                             @endif
@@ -65,18 +84,21 @@
                             ${{ number_format($c['total_compras'] ?? 0, 2) }}
                         </td>
                         <td class="px-6 py-4 text-center flex justify-center gap-2">
-                            <a href="{{ route('clientes.create') }}?editar={{ $c['id_cliente'] }}" class="text-sidebar hover:text-primary font-medium transition-colors" title="Editar">
+                            <a href="{{ route('clientes.create') }}?editar={{ $c['id_cliente'] ?? $c['id'] }}" class="text-sidebar hover:text-primary font-medium transition-colors" title="Editar">
                                 <span class="material-symbols-outlined">edit</span>
                             </a>
-                            <form method="POST" action="{{ route('clientes.destroy', $c['id_cliente']) }}" onsubmit="return confirm('¿Eliminar este cliente?')">
+                            @if(strtolower($c['tipo'] ?? '') !== 'admin')
+                            <form method="POST" action="{{ route('clientes.destroy', $c['id_cliente'] ?? $c['id']) }}" class="delete-form-client" data-name="{{ $c['nombre'] }}">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="text-red-500 hover:text-red-700" title="Eliminar">
+                                <button type="button" onclick="confirmDelete(this)" class="text-red-500 hover:text-red-700" title="Eliminar">
                                     <span class="material-symbols-outlined">delete</span>
                                 </button>
                             </form>
+                            @endif
                         </td>
                     </tr>
+                    @endif
                     @empty
                     <tr>
                         <td colspan="5" class="p-10 text-center text-gray-400 italic">No hay clientes registrados actualmente.</td>
@@ -88,29 +110,28 @@
     </div>
 @endsection
 
-{{-- Inyección de scripts específicos de esta vista en el Layout base --}}
 @push('scripts')
 <script>
     document.addEventListener('DOMContentLoaded', function() {
         const searchClient = document.getElementById('searchClient');
         const filterTipo = document.getElementById('filterTipo');
-        const clientRows = document.querySelectorAll('#clientTable tbody tr');
+        const clientRows = document.querySelectorAll('#clientTable tbody tr.filterbgclient');
 
         function filterClients() {
             const searchTerm = searchClient.value.toLowerCase();
             const typeTerm = filterTipo.value.toLowerCase();
 
             clientRows.forEach(row => {
-                // Validación para ignorar la fila de "No hay clientes"
-                if(row.querySelector('td[colspan]')) return;
-
-                const textContent = row.textContent.toLowerCase();
-                const typeCell = row.querySelector('td:nth-child(3)').textContent.toLowerCase();
+                const textContent = row.innerText.toLowerCase();
                 
-                const matchesSearch = textContent.includes(searchTerm);
-                const matchesType = typeTerm === 'todos' || typeCell.includes(typeTerm);
+                let matchesType = false;
+                if (typeTerm === 'todos') {
+                    matchesType = true;
+                } else {
+                    matchesType = textContent.includes(typeTerm);
+                }
 
-                if (matchesSearch && matchesType) {
+                if (textContent.includes(searchTerm) && matchesType) {
                     row.style.display = '';
                 } else {
                     row.style.display = 'none';
@@ -121,5 +142,25 @@
         searchClient.addEventListener('input', filterClients);
         filterTipo.addEventListener('change', filterClients);
     });
+
+    function confirmDelete(btn) {
+        const form = btn.closest('form');
+        const clientName = form.getAttribute('data-name');
+        
+        Swal.fire({
+            title: '¿Eliminar cliente?',
+            html: `¿Estás seguro de quitar a <b>${clientName}</b> de tu lista de clientes?<br><span class="text-xs text-gray-500">Esta acción no afectará el historial de sus pedidos generados.</span>`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Sí, eliminar',
+            cancelButtonText: 'Cancelar'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                form.submit();
+            }
+        });
+    }
 </script>
 @endpush

@@ -22,7 +22,27 @@
                 <span class="material-symbols-outlined text-xs">trending_up</span> Actualizado en tiempo real
             </p>
         </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-4">
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+            <h3 class="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary">monitoring</span> Tendencia de Pedidos (6 Meses)
+            </h3>
+            <div class="relative h-64 w-full">
+                <canvas id="pedidosChart"></canvas>
+            </div>
         </div>
+
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+            <h3 class="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary">inventory_2</span> Nuevos Artículos Agregados
+            </h3>
+            <div class="relative h-64 w-full">
+                <canvas id="flujoChart"></canvas>
+            </div>
+        </div>
+    </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div class="lg:col-span-2 bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
@@ -69,11 +89,11 @@
             <div class="space-y-4">
                 @forelse($stockCritico as $sc)
                 <div class="flex justify-between items-center bg-red-50 p-3 rounded-lg border border-red-100">
-                    <div class="flex items-center gap-3">
-                        <span class="material-symbols-outlined text-red-600">warning</span>
-                        <div class="flex-1 overflow-hidden">
+                    <div class="flex items-center gap-3 min-w-0 flex-1">
+                        <span class="material-symbols-outlined text-red-600 flex-shrink-0">warning</span>
+                        <div class="min-w-0 flex-1">
                             <p class="font-bold text-sm truncate" title="{{ $sc['nombre'] }}">{{ $sc['nombre'] }}</p>
-                            <p class="text-xs text-gray-500">SKU: {{ $sc['sku'] }}</p>
+                            <p class="text-xs text-gray-500 truncate">SKU: {{ $sc['sku'] }}</p>
                         </div>
                     </div>
                     <p class="font-black text-red-600 ml-2">{{ $sc['stock'] }} uds</p>
@@ -84,5 +104,68 @@
             </div>
         </div>
     </div>
+    </div>
 </div>
 @endsection
+
+@push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const labels = [{!! $labelsStr !!}];
+        const dataPedidos = [{{ $dataPedidosStr }}];
+        const dataArticulos = [{{ $dataArticulosStr }}];
+
+        const ctx1 = document.getElementById('pedidosChart').getContext('2d');
+        new Chart(ctx1, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Pedidos Completados',
+                    data: dataPedidos,
+                    borderColor: '#1E3A8A',
+                    backgroundColor: 'rgba(30, 58, 138, 0.1)',
+                    borderWidth: 2,
+                    tension: 0.3,
+                    fill: true,
+                    pointBackgroundColor: '#1E3A8A',
+                    pointRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+
+        const ctx2 = document.getElementById('flujoChart').getContext('2d');
+        new Chart(ctx2, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Nuevos Productos Agregados',
+                    data: dataArticulos,
+                    backgroundColor: '#F97316',
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, grid: { borderDash: [2, 4], color: 'rgba(0,0,0,0.1)' } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+    });
+</script>
+@endpush

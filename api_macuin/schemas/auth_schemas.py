@@ -1,15 +1,8 @@
-# ----------------------------
-# | IMPORTACIONES NECESARIAS |
-# ----------------------------
 
 from pydantic import BaseModel, EmailStr
 
 
-# ---------------------------------
-# | MODELOS DE DATOS CON pydantic |
-# ---------------------------------
 
-# LOGIN
 class LoginRequest(BaseModel):
     correo: EmailStr
     contrasena: str

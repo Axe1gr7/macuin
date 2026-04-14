@@ -70,18 +70,18 @@
 
         tabs.forEach(tab => {
             tab.addEventListener('click', (e) => {
-                // Reset tab styles
+
                 tabs.forEach(t => {
                     t.classList.remove('border-primary', 'text-secondary', 'font-bold');
                     t.classList.add('border-transparent', 'text-gray-500', 'font-medium');
                 });
-                // Set active tab
+
                 e.target.classList.remove('border-transparent', 'text-gray-500', 'font-medium');
                 e.target.classList.add('border-primary', 'text-secondary', 'font-bold');
 
                 const filter = e.target.getAttribute('data-target');
 
-                // Filter orders
+
                 orders.forEach(order => {
                     if(filter === 'todos' || order.classList.contains(filter)) {
                         order.style.display = 'flex';

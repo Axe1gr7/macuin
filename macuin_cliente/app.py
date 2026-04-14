@@ -45,7 +45,6 @@ def login_required(f):
         return f(*args, **kwargs)
     return decorated
 
-# ── AUTH ──────────────────────────────────────────────────────────────────────
 
 @app.route('/')
 def login():
@@ -83,7 +82,6 @@ def logout():
     session.clear()
     return redirect(url_for('login'))
 
-# ── REGISTRO ──────────────────────────────────────────────────────────────────
 
 @app.route('/crear-cuenta')
 @app.route('/crearcuent.html')
@@ -122,24 +120,28 @@ def do_register():
 def recuperar():
     return render_template('recuperar.html')
 
-# ── CATÁLOGO ──────────────────────────────────────────────────────────────────
 
 @app.route('/inicio')
 @app.route('/Inicio.html')
 @login_required
 def inicio():
-    productos = api_get('inv/inventario') or []
-    return render_template('Inicio.html', productos=productos, user=session.get('user'))
+    todos_productos = api_get('inv/inventario') or []
+    productos_activos = [p for p in todos_productos if p.get('activo', True) is True]
+    return render_template('Inicio.html', productos=productos_activos, user=session.get('user'))
 
 @app.route('/producto')
 @app.route('/producto.html')
 @login_required
 def producto():
     pid = request.args.get('id')
+    error = request.args.get('error')
     p   = api_get(f'inv/productos/{pid}') if pid else None
-    return render_template('producto.html', producto=p, user=session.get('user'))
+    
+    if p and p.get('activo', True) is False:
+        p = None
+        
+    return render_template('producto.html', producto=p, user=session.get('user'), error=error)
 
-# ── CARRITO Y CHECKOUT ────────────────────────────────────────────────────────
 
 @app.route('/carrito/agregar', methods=['POST'])
 @login_required
@@ -147,9 +149,19 @@ def agregar_carrito():
     pid = request.form.get('producto_id')
     qty = int(request.form.get('cantidad', 1))
     
+    p = api_get(f'inv/productos/{pid}')
+    if not p:
+        return redirect(url_for('inicio'))
+
     if 'carrito' not in session:
         session['carrito'] = {}
         
+    current_qty = int(session['carrito'].get(pid, 0))
+    stock_maximo = int(p.get('stock', 0))
+    
+    if (current_qty + qty) > stock_maximo:
+        return redirect(url_for('producto', id=pid, error=f'Solo hay {stock_maximo} unidades disponibles en stock.'))
+
     if pid in session['carrito']:
         session['carrito'][pid] += qty
     else:
@@ -186,7 +198,7 @@ def carrito():
     return render_template('carrito.html', 
                            productos=cart_products, 
                            subtotal=subtotal, 
-                           total=subtotal, # envio gratis
+                           total=subtotal,
                            user=session.get('user'))
 
 @app.route('/checkout')
@@ -195,7 +207,7 @@ def carrito():
 def checkout():
     items = session.get('carrito', {})
     if not items:
-        return redirect(url_for('inicio')) # No checkout si vacio
+        return redirect(url_for('inicio'))
         
     user_id = session['user']['id']
     
@@ -234,11 +246,10 @@ def procesar_pago():
     metodo_pago_id = request.form.get('metodo_pago_id')
 
     if not direccion_id or not metodo_pago_id:
-        return redirect(url_for('checkout')) # Bloqueo si faltan datos
+        return redirect(url_for('checkout'))
         
-    # Calcular total para validar
     subtotal = 0
-    productos_data = [] # cache to avoid double api calls
+    productos_data = []
     for pid, qty in items.items():
         p = api_get(f'inv/productos/{pid}')
         if p:
@@ -246,11 +257,10 @@ def procesar_pago():
             subtotal += (p_price * qty)
             productos_data.append((p, qty, p_price))
             
-    # Crear Pedido
     import uuid
     pedido_data = {
         'usuario_id': session['user']['id'],
-        'estado_id': 1, # id de estado Confirmado/Nuevo
+        'estado_id': 1,
         'direccion_id': int(direccion_id),
         'metodo_pago_id': int(metodo_pago_id),
         'numero_pedido': str(uuid.uuid4().hex[:8].upper()),
@@ -261,7 +271,6 @@ def procesar_pago():
     if status in (200, 201) and nuevo_pedido:
         pedido_id = nuevo_pedido['id']
         
-        # Crear Detalles
         for p, qty, price in productos_data:
             detalle_data = {
                 'pedido_id': pedido_id,
@@ -271,17 +280,15 @@ def procesar_pago():
             }
             api_post('ope/detalles-pedidos', detalle_data)
         
-        # Crear Factura Automática
         monto_iva = subtotal * 0.16
         factura_data = {
             'pedido_id': pedido_id,
-            'rfc': 'XAXX010101000', # Generico publico
+            'rfc': 'XAXX010101000',
             'monto_iva': monto_iva,
             'monto_total': subtotal
         }
         api_post('ope/facturas', factura_data)
 
-        # Limpiar carrito
         session['carrito'] = {}
         session.modified = True
         return redirect(url_for('confirmacion', id=pedido_id))
@@ -292,11 +299,9 @@ def procesar_pago():
 @app.route('/confirmacion.html')
 @login_required
 def confirmacion():
-    # Podemos leer el id del pedido recién creado
     pid = request.args.get('id', 'N/A')
     return render_template('confirmacion.html', pedido_id=pid, user=session.get('user'))
 
-# ── PEDIDOS ───────────────────────────────────────────────────────────────────
 
 @app.route('/pedidos')
 @app.route('/pedidos.html')
@@ -319,7 +324,6 @@ def detalle_pedido():
     detalles_query = api_get('ope/detalles-pedidos') or []
     mis_detalles = [d for d in detalles_query if str(d.get('pedido_id')) == str(pid)]
     
-    # fetch real product info for each detail
     for d in mis_detalles:
         p_info = api_get(f"inv/productos/{d['producto_id']}")
         if p_info:
@@ -329,10 +333,8 @@ def detalle_pedido():
         else:
             d['producto_nombre'] = "Producto eliminado"
             
-    # fetch method
     metodo = api_get(f"usu/metodos-pago/{pedido['metodo_pago_id']}")
     
-    # fetch address
     dir_envio = api_get(f"usu/direcciones/{pedido['direccion_id']}")
 
     return render_template('detallepedido.html', 
@@ -349,7 +351,7 @@ def cancelar_pedido():
     pid = request.args.get('id') or request.form.get('id')
     
     if request.method == 'POST' and pid:
-        api_put(f'ope/pedidos/{pid}', {'estado_id': 5}) # 5 = Cancelado
+        api_put(f'ope/pedidos/{pid}', {'estado_id': 5})
         return redirect(url_for('pedidos'))
         
     pedido = api_get(f'ope/pedidos/{pid}') if pid else None
@@ -363,7 +365,6 @@ def cancelar_pedido():
 def factura():
     pid = request.args.get('id')
     todas_facturas = api_get('ope/facturas') or []
-    # Usualmente una orden tiene 1 factura
     factura = next((f for f in todas_facturas if str(f.get('pedido_id')) == str(pid)), None)
     
     if not factura:
@@ -371,7 +372,6 @@ def factura():
         
     pedido = api_get(f'ope/pedidos/{pid}')
     
-    # Fetch details for invoice line items
     detalles_query = api_get('ope/detalles-pedidos') or []
     mis_detalles = [d for d in detalles_query if str(d.get('pedido_id')) == str(pid)]
     for d in mis_detalles:
@@ -380,7 +380,6 @@ def factura():
             d['producto_nombre'] = p_info['nombre']
             d['sku'] = p_info['sku']
             
-    # Fetch user for CFDI info
     c_user = api_get(f"usu/usuarios/{pedido['usuario_id']}")
     dir_envio = api_get(f"usu/direcciones/{pedido['direccion_id']}")
     
@@ -392,7 +391,6 @@ def factura():
                            direccion=dir_envio,
                            user=session.get('user'))
 
-# ── PERFIL ────────────────────────────────────────────────────────────────────
 
 @app.route('/perfil')
 @app.route('/perfil.html')

@@ -13,7 +13,6 @@ def seed_database():
     try:
         print("🌱 Iniciando seeding de la base de datos...")
 
-        # 1. Rol Administrador
         rol_admin = db.query(models.Rol).filter(models.Rol.nombre == "Administrador").first()
         if not rol_admin:
             print("Creando rol Administrador...")
@@ -24,7 +23,6 @@ def seed_database():
         else:
             print("Rol Administrador ya existe.")
 
-        # 2. Tipo de cliente General
         tipo_cliente = db.query(models.TipoCliente).filter(models.TipoCliente.nombre == "General").first()
         if not tipo_cliente:
             print("Creando tipo de cliente General...")
@@ -35,7 +33,6 @@ def seed_database():
         else:
             print("Tipo de cliente General ya existe.")
 
-        # 3. Usuario administrador
         admin_email = "admin@macuin.com"
         usuario = db.query(models.Usuario).filter(models.Usuario.correo == admin_email).first()
         if not usuario:
@@ -57,7 +54,6 @@ def seed_database():
         else:
             print("El usuario administrador ya existe.")
 
-        # 4. Categoría por defecto (sin campo 'descripcion' porque no existe en el modelo)
         categoria_default = db.query(models.Categoria).filter(models.Categoria.nombre == "General").first()
         if not categoria_default:
             print("Creando categoría 'General'...")
@@ -68,7 +64,6 @@ def seed_database():
         else:
             print("Categoría 'General' ya existe.")
 
-        # 5. Productos de ejemplo
         if db.query(models.Producto).count() == 0:
             print("Inyectando productos de ejemplo...")
             productos = [

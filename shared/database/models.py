@@ -1,6 +1,3 @@
-# ----------------------------
-# | IMPORTACIONES NECESARIAS |
-# ----------------------------
 
 from sqlalchemy import Column, Integer, String, Boolean, ForeignKey, DateTime, DECIMAL, Text, CHAR
 from sqlalchemy.sql import func
@@ -8,17 +5,12 @@ from sqlalchemy.orm import relationship
 from shared.database.connection import Base
 
 
-# ----------------------------------
-# | ESTRUCTURA DE LA BASE DE DATOS |
-# ----------------------------------
 
-# TABLAS DE TIPO CATÁLOGO
 class Rol(Base):
     __tablename__ = "roles"
     __table_args__ = {"schema": "cat"}
     id = Column(Integer, primary_key = True, index = True)
     nombre = Column(String(50), nullable = False)
-    # RELACIONES
     usuarios = relationship("Usuario", back_populates = "rol")
 
 class TipoCliente(Base):
@@ -26,7 +18,6 @@ class TipoCliente(Base):
     __table_args__ = {"schema": "cat"}
     id = Column(Integer, primary_key = True, index = True)
     nombre = Column(String(50), nullable = False)
-    # RELACIONES
     usuarios = relationship("Usuario", back_populates = "tipo_cliente")
 
 class EstatusPedido(Base):
@@ -34,7 +25,6 @@ class EstatusPedido(Base):
     __table_args__ = {"schema": "cat"}
     id = Column(Integer, primary_key = True, index = True)
     nombre = Column(String(50), nullable = False)
-    # RELACIONES
     pedidos = relationship("Pedido", back_populates = "estatus")
 
 class Categoria(Base):
@@ -43,7 +33,6 @@ class Categoria(Base):
     id = Column(Integer, primary_key = True, index = True)
     nombre = Column(String(50), nullable = False)
     activo = Column(Boolean, default = True)
-    # RELACIONES
     productos = relationship("Producto", back_populates = "categoria")
 
 class TipoMetodoPago(Base):
@@ -52,7 +41,6 @@ class TipoMetodoPago(Base):
     id = Column(Integer, primary_key = True, index = True)
     nombre = Column(String(50), nullable = False)
     activo = Column(Boolean, default = True)
-    # RELACIONES
     metodos_pago = relationship("MetodoPago", back_populates = "tipo_metodo_pago")
 
 class TipoTarjeta(Base):
@@ -60,10 +48,8 @@ class TipoTarjeta(Base):
     __table_args__ = {"schema": "cat"}
     id = Column(Integer, primary_key = True, index = True)
     nombre = Column(String(50), nullable = False)
-    # RELACIONES
     metodos_pago = relationship("MetodoPago", back_populates = "tipo_tarjeta")
 
-# TABLAS DE USUARIOS
 class Usuario(Base):
     __tablename__ = "usuarios"
     __table_args__ = {"schema": "usu"}
@@ -76,7 +62,6 @@ class Usuario(Base):
     contrasena = Column(String(255), nullable = False)
     fecha_hora_registro = Column(DateTime, server_default = func.now())
     activo = Column(Boolean, default = True)
-    # RELACIONES
     rol = relationship("Rol", back_populates = "usuarios")
     tipo_cliente = relationship("TipoCliente", back_populates = "usuarios")
     direcciones = relationship("Direccion", back_populates = "usuario")
@@ -98,7 +83,6 @@ class Direccion(Base):
     fecha_hora_registro = Column(DateTime, server_default = func.now())
     principal = Column(Boolean, default = False)
     activo = Column(Boolean, default = True)
-    # RELACIONES
     usuario = relationship("Usuario", back_populates = "direcciones")
     pedidos = relationship("Pedido", back_populates = "direccion")
 
@@ -115,13 +99,11 @@ class MetodoPago(Base):
     fecha_hora_registro = Column(DateTime, server_default = func.now())
     principal = Column(Boolean, default = False)
     activo = Column(Boolean, default = True)
-    # RELACIONES
     usuario = relationship("Usuario", back_populates = "metodos_pago")
     tipo_metodo_pago = relationship("TipoMetodoPago", back_populates = "metodos_pago")
     tipo_tarjeta = relationship("TipoTarjeta", back_populates = "metodos_pago")
     pedidos = relationship("Pedido", back_populates = "metodo_pago")
 
-# TABLAS DE PRODUCTOS
 class Producto(Base):
     __tablename__ = "productos"
     __table_args__ = {"schema": "inv"}
@@ -136,11 +118,9 @@ class Producto(Base):
     url_imagen = Column(String(255))
     fecha_hora_registro = Column(DateTime, server_default = func.now())
     activo = Column(Boolean, default = True)
-    # RELACIONES
     categoria = relationship("Categoria", back_populates = "productos")
     detalles = relationship("DetallePedido", back_populates = "producto")
 
-# TABLAS DE OPERACIONES (PEDIDOS/FACTURAS)
 class Pedido(Base):
     __tablename__ = "pedidos"
     __table_args__ = {"schema": "ope"}
@@ -152,7 +132,6 @@ class Pedido(Base):
     numero_pedido = Column(String(50), unique = True, nullable = False)
     total_pedido = Column(DECIMAL(12, 2), nullable = False)
     fecha_hora_registro = Column(DateTime, server_default = func.now())
-    # RELACIONES
     usuario = relationship("Usuario", back_populates = "pedidos")
     estatus = relationship("EstatusPedido", back_populates = "pedidos")
     direccion = relationship("Direccion", back_populates = "pedidos")
@@ -168,7 +147,6 @@ class DetallePedido(Base):
     producto_id = Column(Integer, ForeignKey("inv.productos.id"), nullable = False)
     cantidad = Column(Integer, nullable = False)
     precio_unitario_historico = Column(DECIMAL(12, 2), nullable = False)
-    # RELACIONES
     pedido = relationship("Pedido", back_populates = "detalles")
     producto = relationship("Producto", back_populates = "detalles")
 
@@ -181,10 +159,8 @@ class Factura(Base):
     monto_iva = Column(DECIMAL(12, 2), nullable = False)
     monto_total = Column(DECIMAL(12, 2), nullable = False)
     fecha_hora_emision = Column(DateTime, server_default = func.now())
-    # RELACIONES
     pedido = relationship("Pedido", back_populates = "factura")
 
-# TABLAS DE AUDITORÍA
 class AuditoriaGlobal(Base):
     __tablename__ = "auditoria_global"
     __table_args__ = {"schema": "aud"}
